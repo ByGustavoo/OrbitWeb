@@ -22,15 +22,15 @@ interface ValorContextoNotificacoes {
 const ContextoNotificacoes = createContext<ValorContextoNotificacoes | null>(null);
 
 const DURACAO_BASE_MS: Record<VarianteNotificacao, number> = {
-  sucesso: 4000,
+  sucesso: 5000,
   informacao: 5000,
-  aviso: 6500,
+  aviso: 7000,
   erro: 8000,
 };
 const MS_POR_CARACTERE_EXTRA = 45;
-const CARACTERES_LEITURA_BASE = 60;
+const CARACTERES_LEITURA_BASE = 70;
 const DURACAO_MAXIMA_MS = 12000;
-const DURACAO_SAIDA_MS = 360;
+const DURACAO_SAIDA_MS = 560;
 const MAXIMO_VISIVEIS = 3;
 
 function calcularDuracao(entrada: EntradaNotificacao, variante: VarianteNotificacao): number {

@@ -5,10 +5,6 @@
   container: revisao / inline-size;
 }
 
-.surgir {
-  animation: var(--animacao-surgir) var(--duracao-lenta) var(--curva-saida) backwards;
-}
-
 .grade {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

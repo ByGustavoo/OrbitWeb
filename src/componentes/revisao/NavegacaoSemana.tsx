@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { CalendarRange, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Botao, BotaoIcone, IndicadorGiratorio } from '@/componentes/ui';
+import { useSentido } from '@/ganchos/useSentido';
 import { formatarIntervaloDias } from '@/utilitarios/formatacao';
 import estilos from './NavegacaoSemana.module.css';
 
@@ -36,9 +37,14 @@ export function NavegacaoSemana({
   aoIrParaAtual,
 }: NavegacaoSemanaProps) {
   const periodo = formatarIntervaloDias(inicioSemana, fimSemana);
+  const sentido = useSentido(inicioSemana);
 
   return (
-    <nav className={estilos.navegacao} aria-label="Semana da revisão">
+    <nav
+      className={`${estilos.navegacao} entrada-painel`}
+      style={{ '--sentido': sentido } as CSSProperties}
+      aria-label="Semana da revisão"
+    >
       <BotaoIcone icone={ChevronLeft} rotulo="Semana anterior" onClick={aoIrParaAnterior} className={estilos.seta} />
 
       <div className={estilos.centro}>

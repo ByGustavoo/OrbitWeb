@@ -1,0 +1,51 @@
+.expansivel {
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.interno {
+  min-width: 0;
+  min-height: 0;
+}
+
+.abrindo {
+  animation: expandir 320ms var(--curva-saida) backwards;
+}
+
+.fechando {
+  pointer-events: none;
+  animation: recolher 240ms var(--curva-saida) forwards;
+}
+
+.abrindo > .interno,
+.fechando > .interno {
+  overflow: hidden;
+}
+
+.abrindo > .interno {
+  animation: surgirConteudo 320ms var(--curva-saida) 40ms backwards;
+}
+
+@keyframes expandir {
+  from {
+    grid-template-rows: 0fr;
+    margin-top: calc(-1 * var(--vao, 0px));
+  }
+}
+
+@keyframes recolher {
+  to {
+    grid-template-rows: 0fr;
+    margin-top: calc(-1 * var(--vao, 0px));
+    opacity: 0;
+  }
+}
+
+@keyframes surgirConteudo {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}

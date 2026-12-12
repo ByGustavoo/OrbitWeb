@@ -159,7 +159,7 @@ export default function PaginaDashboard() {
       />
 
       <div className={estilos.painel}>
-        <div className={estilos.grade}>
+        <div className={`${estilos.grade} cascata-paineis`}>
           <div className={estilos.resumo}>
             <ResumoIndicadores resumo={resumo} sequencia={sequencia} />
           </div>

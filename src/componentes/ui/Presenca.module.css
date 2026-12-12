@@ -1,0 +1,23 @@
+.presenca {
+  display: flex;
+  animation: entrar var(--duracao-lenta) var(--curva-mola) backwards;
+}
+
+.saindo {
+  pointer-events: none;
+  animation: sair 160ms var(--curva-entrada) forwards;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes sair {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}

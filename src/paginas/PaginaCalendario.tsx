@@ -113,7 +113,7 @@ export default function PaginaCalendario() {
       <CabecalhoPagina titulo="Calendário" descricao="Planeje e consulte sua agenda mês a mês." />
 
       <div className={estilos.pagina}>
-        <div className={estilos.layout}>
+        <div className={`${estilos.layout} cascata-paineis`}>
           <Painel espacamento="nenhum" className={estilos.calendario} aria-label="Calendário do mês">
             <NavegacaoCalendario
               mes={mes}

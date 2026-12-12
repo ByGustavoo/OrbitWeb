@@ -6,6 +6,8 @@
 }
 
 .grupo {
+  --vao-lista: var(--espaco-5);
+
   display: flex;
   flex-direction: column;
 }
@@ -51,6 +53,8 @@
 }
 
 .itens {
+  --vao-lista: 0px;
+
   display: flex;
   flex-direction: column;
 }

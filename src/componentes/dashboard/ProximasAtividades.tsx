@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { CalendarRange } from 'lucide-react';
 import { SeloPrioridade } from '@/componentes/tarefas/SelosTarefa';
 import { CabecalhoPainel, ConteudoAssincrono, Esqueleto, EsqueletoLista, EstadoVazio, Painel } from '@/componentes/ui';
@@ -64,8 +65,13 @@ export function ProximasAtividades({ resultado, hojeIso, inicioSemana, diasAdian
               />
             ) : (
               <div className={estilos.grupos}>
-                {agruparPorDia(proximas).map(([data, tarefas]) => (
-                  <section key={data} className={estilos.grupo} aria-label={formatarDiaRelativo(data, hojeIso)}>
+                {agruparPorDia(proximas).map(([data, tarefas], indice) => (
+                  <section
+                    key={data}
+                    className={`${estilos.grupo} item-em-cascata`}
+                    style={{ '--indice': indice * 2 } as CSSProperties}
+                    aria-label={formatarDiaRelativo(data, hojeIso)}
+                  >
                     <h3 className={estilos.dia}>
                       <time dateTime={data}>{formatarDiaRelativo(data, hojeIso)}</time>
                     </h3>

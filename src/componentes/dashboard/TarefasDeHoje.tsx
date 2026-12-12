@@ -1,5 +1,5 @@
 import { CalendarCheck2, CalendarClock, PartyPopper } from 'lucide-react';
-import { ItemTarefa } from '@/componentes/tarefas/ItemTarefa';
+import { ItensTarefa } from '@/componentes/tarefas/ItensTarefa';
 import { BarraProgresso, Botao, CabecalhoPainel, ConteudoAssincrono, EsqueletoLista, EstadoVazio, Painel } from '@/componentes/ui';
 import type { ResultadoAssincrono } from '@/ganchos/useDadosAssincronos';
 import type { TarefaDTO } from '@/modelos/tarefas';
@@ -98,20 +98,15 @@ export function TarefasDeHoje({
                       Mover todas para hoje
                     </Botao>
                   </header>
-                  <ul className={estilos.lista}>
-                    {atrasadas.map((tarefa, indice) => (
-                      <ItemTarefa
-                        key={tarefa.id}
-                        tarefa={tarefa}
-                        hojeIso={hojeIso}
-                        mostrarDia
-                        indice={indice}
-                        enviando={idsEnviando.has(tarefa.id)}
-                        aoAlternarConclusao={aoAlternarConclusao}
-                        aoAbrir={aoAbrirTarefa}
-                      />
-                    ))}
-                  </ul>
+                  <ItensTarefa
+                    className={estilos.lista}
+                    tarefas={atrasadas}
+                    hojeIso={hojeIso}
+                    mostrarDia
+                    idsEnviando={idsEnviando}
+                    aoAlternarConclusao={aoAlternarConclusao}
+                    aoAbrir={aoAbrirTarefa}
+                  />
                 </section>
               ) : null}
 
@@ -138,19 +133,15 @@ export function TarefasDeHoje({
                     }
                   />
                 ) : (
-                  <ul className={estilos.lista}>
-                    {hoje.map((tarefa, indice) => (
-                      <ItemTarefa
-                        key={tarefa.id}
-                        tarefa={tarefa}
-                        hojeIso={hojeIso}
-                        indice={indice + atrasadas.length}
-                        enviando={idsEnviando.has(tarefa.id)}
-                        aoAlternarConclusao={aoAlternarConclusao}
-                        aoAbrir={aoAbrirTarefa}
-                      />
-                    ))}
-                  </ul>
+                  <ItensTarefa
+                    className={estilos.lista}
+                    tarefas={hoje}
+                    hojeIso={hojeIso}
+                    indiceInicial={atrasadas.length}
+                    idsEnviando={idsEnviando}
+                    aoAlternarConclusao={aoAlternarConclusao}
+                    aoAbrir={aoAbrirTarefa}
+                  />
                 )}
 
                 {todasConcluidas ? (

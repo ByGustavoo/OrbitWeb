@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { ArrowRight, CalendarCheck2, ListChecks } from 'lucide-react';
-import { ItemTarefa } from '@/componentes/tarefas/ItemTarefa';
+import { ItensTarefa } from '@/componentes/tarefas/ItensTarefa';
 import { Botao, CabecalhoPainel, EstadoVazio, Painel } from '@/componentes/ui';
 import type { TarefasSemanaDTO } from '@/modelos/revisao';
 import type { TarefaDTO } from '@/modelos/tarefas';
@@ -129,20 +129,15 @@ export function TarefasDaSemana({
             {pendentes.length === 0 ? (
               <p className={estilos.semPendentes}>Nenhuma tarefa desta semana continua em aberto.</p>
             ) : (
-              <ul className={estilos.lista}>
-                {pendentes.map((tarefa, indice) => (
-                  <ItemTarefa
-                    key={tarefa.id}
-                    tarefa={tarefa}
-                    hojeIso={hojeIso}
-                    mostrarDia
-                    indice={indice}
-                    enviando={idsEnviando.has(tarefa.id)}
-                    aoAlternarConclusao={aoAlternarConclusao}
-                    aoAbrir={aoAbrir}
-                  />
-                ))}
-              </ul>
+              <ItensTarefa
+                className={estilos.lista}
+                tarefas={pendentes}
+                hojeIso={hojeIso}
+                mostrarDia
+                idsEnviando={idsEnviando}
+                aoAlternarConclusao={aoAlternarConclusao}
+                aoAbrir={aoAbrir}
+              />
             )}
           </section>
         </div>

@@ -1,19 +1,28 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { BellRing, Pause, Play } from 'lucide-react';
 import { useAgora } from '@/ganchos/useAgora';
+import { usePresenca } from '@/ganchos/usePresenca';
 import { useCronometro } from '@/provedores/ProvedorCronometro';
+import { useTrocaDePagina } from '@/provedores/ProvedorTrocaDePagina';
 import { lerCronometro } from '@/regras/cronometro';
 import { caminhos } from '@/rotas/caminhos';
 import { formatarContagemRegressiva, formatarDuracaoSegundosPorExtenso, formatarRelogio } from '@/utilitarios/formatacao';
 import { juntarClasses } from '@/utilitarios/juntarClasses';
 import estilos from './MiniCronometro.module.css';
 
-export function MiniCronometro() {
-  const { pathname } = useLocation();
-  const { sessao, pausar, retomar } = useCronometro();
-  const agora = useAgora(sessao !== null && sessao.estado === 'RODANDO');
+const DURACAO_SAIDA_MS = 200;
 
-  if (!sessao || pathname === caminhos.estudos) return null;
+export function MiniCronometro() {
+  const { caminhoAtual } = useTrocaDePagina();
+  const { sessao: sessaoAtual, pausar, retomar } = useCronometro();
+  const ultimaSessao = useRef(sessaoAtual);
+  if (sessaoAtual) ultimaSessao.current = sessaoAtual;
+  const sessao = ultimaSessao.current;
+  const { montado, saindo } = usePresenca(sessaoAtual !== null && caminhoAtual !== caminhos.estudos, DURACAO_SAIDA_MS);
+  const agora = useAgora(sessaoAtual !== null && sessaoAtual.estado === 'RODANDO');
+
+  if (!sessao || !montado) return null;
 
   const leitura = lerCronometro(sessao, agora);
   const aguardando = leitura.faseConcluida;
@@ -40,7 +49,16 @@ export function MiniCronometro() {
   const podeAlternar = !encerrando && !aguardando && !emIntervalo;
 
   return (
-    <div className={juntarClasses(estilos.mini, pausada && estilos.pausada, (aguardando || encerrando) && estilos.atencao)} data-mini-cronometro="">
+    <div
+      className={juntarClasses(
+        estilos.mini,
+        pausada && estilos.pausada,
+        (aguardando || encerrando) && estilos.atencao,
+        saindo && estilos.saindo,
+      )}
+      aria-hidden={saindo || undefined}
+      data-mini-cronometro=""
+    >
       <Link to={caminhos.estudos} className={estilos.link} aria-label={descricao} title="Abrir o cronômetro">
         {aguardando ? (
           <BellRing size={14} strokeWidth={2.25} aria-hidden="true" className={estilos.icone} />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FilterX, Tag } from 'lucide-react';
-import { Botao, CampoBusca, CampoSelecao } from '@/componentes/ui';
+import { Botao, CampoBusca, CampoSelecao, Presenca } from '@/componentes/ui';
 import type { OpcaoSelecao } from '@/componentes/ui';
 import type { CategoriaDTO } from '@/modelos/comum';
 import { coresDaPaleta, coresDaPrioridade } from '@/modelos/cores';
@@ -123,11 +123,11 @@ export function BarraFiltrosTarefas({ filtros, categorias, mostrarSituacao, temF
         valor={filtros.ordenacao}
         aoMudar={(ordenacao) => ordenacao && aoMudar({ ordenacao })}
       />
-      {temFiltros ? (
-        <Botao variante="terciario" icone={FilterX} className={estilos.limpar} onClick={aoLimpar}>
+      <Presenca visivel={temFiltros} className={estilos.limpar}>
+        <Botao variante="terciario" icone={FilterX} onClick={aoLimpar}>
           Limpar filtros
         </Botao>
-      ) : null}
+      </Presenca>
     </div>
   );
 }

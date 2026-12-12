@@ -78,6 +78,10 @@
   max-width: 20rem;
 }
 
+.campoDataFim {
+  flex: 1;
+}
+
 .resumo {
   max-width: none;
   display: flex;

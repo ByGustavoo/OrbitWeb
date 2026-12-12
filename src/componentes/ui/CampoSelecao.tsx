@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { juntarClasses } from '@/utilitarios/juntarClasses';
@@ -198,6 +198,7 @@ export function CampoSelecao<T extends string>({
                     role="option"
                     aria-selected={estaSelecionada}
                     aria-disabled={item?.desabilitada || undefined}
+                    style={{ '--indice': indice } as CSSProperties}
                     className={juntarClasses(
                       estilos.opcao,
                       indice === ativa && estilos.ativa,

@@ -11,6 +11,7 @@ import estilos from './LinhaDoTempoHistorico.module.css';
 
 export interface LinhaDoTempoHistoricoProps {
   registros: RegistroHistoricoDTO[];
+  tamanhoPagina: number;
   hojeIso: string;
   aoAbrir: (registro: RegistroHistoricoDTO) => void;
 }
@@ -18,16 +19,17 @@ export interface LinhaDoTempoHistoricoProps {
 interface GrupoDia {
   dia: string;
   registros: RegistroHistoricoDTO[];
+  indiceInicial: number;
 }
 
 function agruparPorDia(registros: RegistroHistoricoDTO[]): GrupoDia[] {
   const grupos: GrupoDia[] = [];
-  for (const registro of registros) {
+  registros.forEach((registro, indice) => {
     const dia = dataIsoLocal(new Date(registro.ocorridoEm));
     const ultimo = grupos[grupos.length - 1];
     if (ultimo?.dia === dia) ultimo.registros.push(registro);
-    else grupos.push({ dia, registros: [registro] });
-  }
+    else grupos.push({ dia, registros: [registro], indiceInicial: indice });
+  });
   return grupos;
 }
 
@@ -95,28 +97,31 @@ function MetaRegistro({ registro }: { registro: RegistroHistoricoDTO }) {
   return null;
 }
 
-export function LinhaDoTempoHistorico({ registros, hojeIso, aoAbrir }: LinhaDoTempoHistoricoProps) {
+export function LinhaDoTempoHistorico({ registros, tamanhoPagina, hojeIso, aoAbrir }: LinhaDoTempoHistoricoProps) {
   return (
     <div className={estilos.dias}>
-      {agruparPorDia(registros).map((grupo, indice) => {
+      {agruparPorDia(registros).map((grupo) => {
         const titulo = tituloDoDia(grupo.dia, hojeIso);
         const idTitulo = `historico-dia-${grupo.dia}`;
         return (
-          <section
-            key={grupo.dia}
-            className={juntarClasses(estilos.dia, 'item-em-cascata')}
-            style={{ '--indice': indice * 2 } as CSSProperties}
-            aria-labelledby={idTitulo}
-          >
-            <h2 className={estilos.tituloDia} id={idTitulo}>
+          <section key={grupo.dia} className={estilos.dia} aria-labelledby={idTitulo}>
+            <h2
+              className={juntarClasses(estilos.tituloDia, 'item-em-cascata')}
+              style={{ '--indice': grupo.indiceInicial % tamanhoPagina } as CSSProperties}
+              id={idTitulo}
+            >
               <span>{titulo.principal}</span>
               {titulo.complemento ? <span className={estilos.complementoDia}>{titulo.complemento}</span> : null}
             </h2>
             <ol className={estilos.lista}>
-              {grupo.registros.map((registro) => {
+              {grupo.registros.map((registro, indice) => {
                 const { icone: Icone, tom } = aparenciaEvento[registro.tipo];
                 return (
-                  <li key={registro.id} className={estilos.item}>
+                  <li
+                    key={registro.id}
+                    className={juntarClasses(estilos.item, 'item-em-cascata')}
+                    style={{ '--indice': (grupo.indiceInicial + indice) % tamanhoPagina } as CSSProperties}
+                  >
                     <button
                       type="button"
                       className={estilos.botao}

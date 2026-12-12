@@ -1,12 +1,17 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from 'react';
+import type { KeyboardEvent, ReactNode, RefObject } from 'react';
+import { usePresenca } from '@/ganchos/usePresenca';
 import { manterTabDentro } from '@/utilitarios/foco';
 import { juntarClasses } from '@/utilitarios/juntarClasses';
+import { desacelerar, podeAnimar } from '@/utilitarios/movimento';
 import estilos from './Flutuante.module.css';
 
 const DISTANCIA_ANCORA = 6;
-const MARGEM_TELA = 8;
+const MARGEM_LIMITE = 8;
+const DURACAO_SAIDA_MS = 170;
+const DURACAO_ACOMODACAO_MS = 260;
+const SELETOR_LIMITE = '[data-limite-flutuante]';
 
 export interface FlutuanteProps {
   aberto: boolean;
@@ -20,30 +25,45 @@ export interface FlutuanteProps {
   children: ReactNode;
 }
 
-interface Posicao {
-  top: number;
-  left: number;
-  minWidth: number;
-  alturaDisponivel: number;
+interface Limites {
+  topo: number;
+  base: number;
+  esquerda: number;
+  direita: number;
 }
 
-interface AreaRolavel {
+interface Folga {
   conteiner: HTMLElement;
-  topoVisivel: number;
+  paddingOriginal: string;
+  paddingBase: number;
+  valor: number;
 }
 
-function areaRolavel(elemento: HTMLElement): AreaRolavel | null {
-  for (let atual = elemento.parentElement; atual && atual !== document.body; atual = atual.parentElement) {
-    const { overflowY, position } = getComputedStyle(atual);
-    if ((overflowY === 'auto' || overflowY === 'scroll') && atual.scrollHeight > atual.clientHeight) {
-      return { conteiner: atual, topoVisivel: atual.getBoundingClientRect().top };
-    }
-    if (position === 'fixed' || atual instanceof HTMLDialogElement) return null;
+function alturaDoCabecalho(): number {
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--altura-cabecalho')) || 0;
+}
+
+function limitesDaAncora(ancora: HTMLElement): Limites {
+  const conteiner = ancora.closest(SELETOR_LIMITE);
+  if (!conteiner) {
+    return {
+      topo: alturaDoCabecalho(),
+      base: window.innerHeight - MARGEM_LIMITE,
+      esquerda: MARGEM_LIMITE,
+      direita: window.innerWidth - MARGEM_LIMITE,
+    };
   }
-  const pagina = document.scrollingElement as HTMLElement | null;
-  if (!pagina) return null;
-  const alturaCabecalho = parseFloat(getComputedStyle(pagina).getPropertyValue('--altura-cabecalho')) || 0;
-  return { conteiner: pagina, topoVisivel: alturaCabecalho };
+  const retangulo = conteiner.getBoundingClientRect();
+  return {
+    topo: Math.max(retangulo.top, 0),
+    base: Math.min(retangulo.bottom, window.innerHeight) - MARGEM_LIMITE,
+    esquerda: Math.max(retangulo.left, 0) + MARGEM_LIMITE,
+    direita: Math.min(retangulo.right, window.innerWidth) - MARGEM_LIMITE,
+  };
+}
+
+function conteinerRolavel(ancora: HTMLElement): HTMLElement | null {
+  return ancora.closest<HTMLElement>(SELETOR_LIMITE) ?? (document.scrollingElement as HTMLElement | null);
 }
 
 export function Flutuante({
@@ -58,8 +78,17 @@ export function Flutuante({
   children,
 }: FlutuanteProps) {
   const painelRef = useRef<HTMLDivElement>(null);
-  const [posicao, setPosicao] = useState<Posicao | null>(null);
-  const folgaCriada = useRef<{ conteiner: HTMLElement; paddingOriginal: string } | null>(null);
+  const folgaRef = useRef<Folga | null>(null);
+  const quadroRef = useRef(0);
+  const acomodando = useRef(false);
+  const { montado, saindo } = usePresenca(aberto, DURACAO_SAIDA_MS);
+  const [abertoAntes, setAbertoAntes] = useState(false);
+  const [abertura, setAbertura] = useState(0);
+
+  if (aberto !== abertoAntes) {
+    setAbertoAntes(aberto);
+    if (aberto) setAbertura((atual) => atual + 1);
+  }
 
   const posicionar = useCallback(() => {
     const elementoAncora = ancora.current;
@@ -67,64 +96,118 @@ export function Flutuante({
     if (!elementoAncora || !painel) return;
 
     const retangulo = elementoAncora.getBoundingClientRect();
-    const largura = Math.max(painel.offsetWidth, larguraMinimaDaAncora ? retangulo.width : 0);
+    const limites = limitesDaAncora(elementoAncora);
     const topo = retangulo.bottom + DISTANCIA_ANCORA;
-    const esquerda = Math.min(Math.max(retangulo.left, MARGEM_TELA), window.innerWidth - MARGEM_TELA - largura);
-
-    setPosicao({
-      top: Math.max(topo, MARGEM_TELA),
-      left: Math.max(esquerda, MARGEM_TELA),
-      minWidth: larguraMinimaDaAncora ? retangulo.width : 0,
-      alturaDisponivel: Math.max(window.innerHeight - MARGEM_TELA - topo, 0),
-    });
+    painel.style.minWidth = larguraMinimaDaAncora ? `${retangulo.width}px` : '';
+    painel.style.maxWidth = `${limites.direita - limites.esquerda}px`;
+    painel.style.setProperty('--altura-disponivel', `${Math.max(limites.base - topo, 0)}px`);
+    const esquerda = Math.min(retangulo.left, limites.direita - painel.offsetWidth);
+    painel.style.top = `${topo}px`;
+    painel.style.left = `${Math.max(esquerda, limites.esquerda)}px`;
   }, [ancora, larguraMinimaDaAncora]);
 
-  const abrirEspacoAbaixo = useCallback(() => {
-    const elementoAncora = ancora.current;
-    const painel = painelRef.current;
-    if (!elementoAncora || !painel) return;
-    const falta =
-      elementoAncora.getBoundingClientRect().bottom + DISTANCIA_ANCORA + painel.offsetHeight - (window.innerHeight - MARGEM_TELA);
-    if (falta <= 0) return;
-    const area = areaRolavel(elementoAncora);
-    if (!area) return;
-    const { conteiner, topoVisivel } = area;
-    const rolagemRestante = conteiner.scrollHeight - conteiner.clientHeight - conteiner.scrollTop;
-    const alcanceAteOTopo = Math.max(elementoAncora.getBoundingClientRect().top - topoVisivel - MARGEM_TELA, 0);
-    const deslocamento = Math.min(falta, alcanceAteOTopo);
-    const folga = deslocamento - rolagemRestante;
-    if (folga > 0) {
-      folgaCriada.current = { conteiner, paddingOriginal: conteiner.style.paddingBottom };
-      conteiner.style.paddingBottom = `calc(${getComputedStyle(conteiner).paddingBottom} + ${Math.ceil(folga)}px)`;
-    }
-    conteiner.scrollTop += deslocamento;
-  }, [ancora]);
-
-  const desfazerFolga = useCallback(() => {
-    const folga = folgaCriada.current;
+  const aplicarFolga = useCallback((valor: number) => {
+    const folga = folgaRef.current;
     if (!folga) return;
-    folga.conteiner.style.paddingBottom = folga.paddingOriginal;
-    folgaCriada.current = null;
+    folga.valor = valor;
+    folga.conteiner.style.paddingBottom = valor > 0 ? `${folga.paddingBase + valor}px` : folga.paddingOriginal;
   }, []);
 
-  useLayoutEffect(() => {
-    if (!aberto) {
-      setPosicao(null);
-      desfazerFolga();
+  const animar = useCallback((passo: (progresso: number) => void) => {
+    cancelAnimationFrame(quadroRef.current);
+    if (!podeAnimar()) {
+      acomodando.current = false;
+      passo(1);
       return;
     }
-    abrirEspacoAbaixo();
-    posicionar();
-  }, [aberto, abrirEspacoAbaixo, desfazerFolga, posicionar]);
+    acomodando.current = true;
+    const inicio = performance.now();
+    const avancar = (agora: number) => {
+      const progresso = Math.min(Math.max((agora - inicio) / DURACAO_ACOMODACAO_MS, 0), 1);
+      passo(desacelerar(progresso));
+      if (progresso < 1) quadroRef.current = requestAnimationFrame(avancar);
+      else acomodando.current = false;
+    };
+    quadroRef.current = requestAnimationFrame(avancar);
+  }, []);
 
-  useEffect(() => desfazerFolga, [desfazerFolga]);
+  const acomodar = useCallback(() => {
+    const elementoAncora = ancora.current;
+    const painel = painelRef.current;
+    const conteiner = elementoAncora ? conteinerRolavel(elementoAncora) : null;
+    if (!elementoAncora || !painel || !conteiner) return;
+
+    painel.style.removeProperty('--altura-disponivel');
+    const alturaPainel = painel.offsetHeight;
+    const medirFalta = () =>
+      elementoAncora.getBoundingClientRect().bottom + DISTANCIA_ANCORA + alturaPainel - limitesDaAncora(elementoAncora).base;
+    const falta = medirFalta();
+    if (falta <= 0) return;
+
+    if (!folgaRef.current || folgaRef.current.valor === 0) {
+      folgaRef.current = {
+        conteiner,
+        paddingOriginal: conteiner.style.paddingBottom,
+        paddingBase: parseFloat(getComputedStyle(conteiner).paddingBottom) || 0,
+        valor: 0,
+      };
+    }
+    const folgaInicial = folgaRef.current.valor;
+    const rolagemInicial = conteiner.scrollTop;
+
+    aplicarFolga(folgaInicial + falta);
+    const alcanceAteOTopo = Math.max(
+      elementoAncora.getBoundingClientRect().top - limitesDaAncora(elementoAncora).topo - MARGEM_LIMITE,
+      0,
+    );
+    const rolagemRestante = conteiner.scrollHeight - conteiner.clientHeight - rolagemInicial;
+    const deslocamento = Math.min(Math.max(medirFalta(), 0), alcanceAteOTopo, Math.max(rolagemRestante, 0));
+    const folgaFinal = Math.max(folgaInicial + falta - Math.max(rolagemRestante - deslocamento, 0), 0);
+
+    const aplicarPasso = (progresso: number) => {
+      const valor = folgaInicial + (folgaFinal - folgaInicial) * progresso;
+      aplicarFolga(valor);
+      conteiner.scrollTop = rolagemInicial + deslocamento * progresso;
+      posicionar();
+    };
+    aplicarPasso(0);
+    animar(aplicarPasso);
+  }, [ancora, animar, aplicarFolga, posicionar]);
+
+  useLayoutEffect(() => {
+    if (!aberto) return;
+    posicionar();
+    acomodar();
+    posicionar();
+    return () => {
+      const folgaInicial = folgaRef.current?.valor ?? 0;
+      cancelAnimationFrame(quadroRef.current);
+      acomodando.current = false;
+      if (folgaInicial > 0) animar((progresso) => aplicarFolga(folgaInicial * (1 - progresso)));
+    };
+  }, [aberto, acomodar, animar, aplicarFolga, posicionar]);
+
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(quadroRef.current);
+      aplicarFolga(0);
+    },
+    [aplicarFolga],
+  );
 
   useEffect(() => {
-    if (!aberto) return;
+    if (!montado) return;
     let quadro = 0;
     const agendar = () => {
       cancelAnimationFrame(quadro);
-      quadro = requestAnimationFrame(posicionar);
+      quadro = requestAnimationFrame(() => {
+        posicionar();
+        const elementoAncora = ancora.current;
+        if (!aberto || acomodando.current || !elementoAncora) return;
+        const retangulo = elementoAncora.getBoundingClientRect();
+        const limites = limitesDaAncora(elementoAncora);
+        if (retangulo.bottom <= limites.topo || retangulo.top >= limites.base) aoFechar(false);
+      });
     };
     const observador = new ResizeObserver(agendar);
     if (painelRef.current) observador.observe(painelRef.current);
@@ -136,7 +219,7 @@ export function Flutuante({
       window.removeEventListener('resize', agendar);
       window.removeEventListener('scroll', agendar, true);
     };
-  }, [aberto, posicionar]);
+  }, [aberto, montado, ancora, aoFechar, posicionar]);
 
   useEffect(() => {
     if (!aberto) return;
@@ -162,16 +245,7 @@ export function Flutuante({
     }
   };
 
-  if (!aberto) return null;
-
-  const estilo: CSSProperties = posicao
-    ? ({
-        top: posicao.top,
-        left: posicao.left,
-        minWidth: posicao.minWidth || undefined,
-        '--altura-disponivel': `${posicao.alturaDisponivel}px`,
-      } as CSSProperties)
-    : { top: 0, left: 0, visibility: 'hidden' };
+  if (!montado) return null;
 
   return createPortal(
     <div
@@ -179,11 +253,11 @@ export function Flutuante({
       id={id}
       role={papel === 'dialog' ? 'dialog' : undefined}
       aria-label={papel === 'dialog' ? rotulo : undefined}
-      className={juntarClasses(estilos.flutuante, className)}
-      style={estilo}
+      aria-hidden={saindo || undefined}
+      className={juntarClasses(estilos.flutuante, saindo && estilos.saindo, className)}
       onKeyDown={aoPressionarTecla}
     >
-      {children}
+      <Fragment key={abertura}>{children}</Fragment>
     </div>,
     document.body,
   );

@@ -1,10 +1,33 @@
 .grupo {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   padding: 3px;
   gap: 2px;
   background-color: var(--superficie-suave);
   border: 1px solid var(--borda);
   border-radius: var(--raio-md);
+}
+
+.indicador {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: var(--indicador-largura, 0);
+  height: var(--indicador-altura, 0);
+  border-radius: calc(var(--raio-md) - 3px);
+  background-color: var(--segmento-ativo);
+  box-shadow:
+    var(--sombra-cartao),
+    0 0 0 1px var(--borda);
+  transform: translate(var(--indicador-x, 0), var(--indicador-y, 0));
+}
+
+.grupo[data-indicador='pronto'] .indicador {
+  transition:
+    transform var(--duracao-lenta) var(--curva-saida),
+    width var(--duracao-lenta) var(--curva-saida);
 }
 
 .opcao {
@@ -30,7 +53,6 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color var(--duracao-rapida) var(--curva-saida),
     color var(--duracao-rapida) var(--curva-saida),
     box-shadow var(--duracao-base) var(--curva-saida);
 }
@@ -44,11 +66,7 @@
 }
 
 .entrada:checked + .rotulo {
-  background-color: var(--segmento-ativo);
   color: var(--texto);
-  box-shadow:
-    var(--sombra-cartao),
-    0 0 0 1px var(--borda);
 }
 
 .entrada:focus-visible + .rotulo {

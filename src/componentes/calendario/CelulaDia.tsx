@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { AlertTriangle, ArrowUp, Clock } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { rotuloPrioridade } from '@/modelos/rotulos';
@@ -83,7 +84,11 @@ export function CelulaDia({ dia, iso, resumo, foraDoMes, ehHoje, passado, seleci
         {pontos.length > 0 ? (
           <span className={estilos.marcadores} aria-hidden="true">
             {pontos.map((tipo, indice) => (
-              <span key={indice} className={juntarClasses(estilos.ponto, estilos[tipo])} />
+              <span
+                key={`${indice}-${tipo}`}
+                className={juntarClasses(estilos.ponto, estilos[tipo])}
+                style={{ '--indice': indice } as CSSProperties}
+              />
             ))}
             {excedente > 0 ? <span className={estilos.excedente}>+{excedente}</span> : null}
           </span>

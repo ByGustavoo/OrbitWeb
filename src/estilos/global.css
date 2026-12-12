@@ -186,6 +186,101 @@ legend {
   animation: orbit-revelar var(--duracao-lenta) var(--curva-saida) backwards;
 }
 
+@keyframes orbit-entrar-painel {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+}
+
+.entrada-painel,
+.cascata-paineis > * {
+  animation: orbit-entrar-painel var(--duracao-expressiva) var(--curva-saida) backwards;
+  animation-delay: calc(var(--ordem-painel, 1) * var(--passo-cascata-pagina));
+}
+
+.cascata-paineis > :nth-child(2) {
+  --ordem-painel: 2;
+}
+
+.cascata-paineis > :nth-child(3) {
+  --ordem-painel: 3;
+}
+
+.cascata-paineis > :nth-child(4) {
+  --ordem-painel: 4;
+}
+
+.cascata-paineis > :nth-child(5) {
+  --ordem-painel: 5;
+}
+
+.cascata-paineis > :nth-child(n + 6) {
+  --ordem-painel: 6;
+}
+
+@keyframes orbit-sair-da-lista {
+  0% {
+    height: var(--altura-saida);
+  }
+
+  34% {
+    height: var(--altura-saida);
+    opacity: 0;
+    transform: translateX(28px);
+  }
+
+  100% {
+    height: 0;
+    margin-bottom: calc(-1 * var(--vao-lista, 0px));
+    padding-block: 0;
+    border-block-width: 0;
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+li.saindo-da-lista,
+section.saindo-da-lista {
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: orbit-sair-da-lista 360ms var(--curva-saida) forwards;
+}
+
+@keyframes orbit-trocar-texto {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--sentido, 0) * 18px)) translateY(calc((1 - var(--sentido, 0) * var(--sentido, 0)) * 6px));
+  }
+}
+
+.texto-trocado {
+  display: inline-block;
+  animation: orbit-trocar-texto var(--duracao-lenta) var(--curva-saida) backwards;
+}
+
+button.botao-fechar {
+  transition:
+    color var(--duracao-rapida) var(--curva-saida),
+    background-color var(--duracao-rapida) var(--curva-saida),
+    transform var(--duracao-rapida) var(--curva-saida);
+}
+
+@media (hover: hover) {
+  button.botao-fechar:hover:not(:disabled) {
+    color: var(--erro);
+    background-color: var(--erro-suave);
+  }
+}
+
+@media (hover: none) {
+  button.botao-fechar:active:not(:disabled) {
+    color: var(--erro);
+    background-color: var(--erro-suave);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

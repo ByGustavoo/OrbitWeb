@@ -7,7 +7,7 @@ import type { FiltrosTelaHistorico } from '@/componentes/historico/BarraFiltrosH
 import { DetalhesRegistroHistorico } from '@/componentes/historico/DetalhesRegistroHistorico';
 import { LinhaDoTempoHistorico } from '@/componentes/historico/LinhaDoTempoHistorico';
 import { CabecalhoPagina } from '@/componentes/layout/CabecalhoPagina';
-import { Botao, Esqueleto, EsqueletoLista, EstadoErro, EstadoVazio, Painel } from '@/componentes/ui';
+import { Botao, DURACAO_SAIDA_MODAL_MS, Esqueleto, EsqueletoLista, EstadoErro, EstadoVazio, Painel } from '@/componentes/ui';
 import { useDadosAssincronos } from '@/ganchos/useDadosAssincronos';
 import { useHojeIso } from '@/ganchos/useHojeIso';
 import { useParametrosPagina } from '@/ganchos/useParametrosPagina';
@@ -28,7 +28,6 @@ import { formatarDiaMesCurto, formatarDuracaoSegundos, pluralizar } from '@/util
 import estilos from './PaginaHistorico.module.css';
 
 const TAMANHO_PAGINA = 30;
-const DURACAO_SAIDA_MODAL_MS = 220;
 
 const PERIODO_NA_TELA: Record<PeriodoHistorico, string> = {
   HOJE: 'hoje',
@@ -258,7 +257,7 @@ export default function PaginaHistorico() {
     <>
       <CabecalhoPagina titulo="Histórico" descricao="O que você concluiu, mudou e estudou, dia a dia." />
 
-      <Painel className={estilos.painel}>
+      <Painel className={`${estilos.painel} entrada-painel`}>
         <BarraFiltrosHistorico
           filtros={filtros}
           temFiltros={temFiltros}
@@ -290,7 +289,7 @@ export default function PaginaHistorico() {
             vazio()
           ) : (
             <>
-              <LinhaDoTempoHistorico registros={registros} hojeIso={hojeIso} aoAbrir={abrirDetalhes} />
+              <LinhaDoTempoHistorico registros={registros} tamanhoPagina={TAMANHO_PAGINA} hojeIso={hojeIso} aoAbrir={abrirDetalhes} />
               {restantes > 0 ? (
                 <div className={estilos.mais}>
                   <Botao variante="secundario" icone={ChevronDown} carregando={carregandoMais} onClick={() => void carregarMais()}>

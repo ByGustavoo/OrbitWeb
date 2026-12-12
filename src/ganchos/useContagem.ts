@@ -1,14 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { desacelerar, podeAnimar, prefereMovimentoReduzido } from '@/utilitarios/movimento';
 
 const DURACAO_MS = 1500;
-
-function desacelerar(progresso: number): number {
-  return 1 - (1 - progresso) ** 3;
-}
-
-function prefereMovimentoReduzido(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 export function useContagem(alvo: number): number {
   const [valor, setValor] = useState(() => (prefereMovimentoReduzido() ? alvo : 0));
@@ -17,7 +10,7 @@ export function useContagem(alvo: number): number {
   useEffect(() => {
     const inicio = valorAtual.current;
     if (inicio === alvo) return;
-    if (prefereMovimentoReduzido() || document.hidden) {
+    if (!podeAnimar()) {
       valorAtual.current = alvo;
       setValor(alvo);
       return;

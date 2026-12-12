@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Inbox } from 'lucide-react';
 import { iconePrioridade } from '@/componentes/tarefas/iconesTarefa';
 import { CabecalhoPainel, ConteudoAssincrono, Esqueleto, EstadoVazio, Painel } from '@/componentes/ui';
+import { useContagem } from '@/ganchos/useContagem';
 import type { ResultadoAssincrono } from '@/ganchos/useDadosAssincronos';
 import { coresDaPrioridade } from '@/modelos/cores';
 import type { Prioridade } from '@/modelos/enumeracoes';
@@ -15,6 +16,16 @@ const ORDEM: Prioridade[] = ['URGENTE', 'ALTA', 'MEDIA', 'BAIXA'];
 export interface PrioridadesEmAbertoProps {
   resultado: ResultadoAssincrono<ResumoDashboardDTO>;
   className?: string;
+}
+
+function Contagem({ valor }: { valor: number }) {
+  const exibido = useContagem(valor);
+  return (
+    <>
+      <span aria-hidden="true">{formatarNumero(exibido)}</span>
+      <span className="visualmente-oculto">{formatarNumero(valor)}</span>
+    </>
+  );
 }
 
 function EsqueletoPrioridades() {
@@ -56,7 +67,9 @@ export function PrioridadesEmAberto({ resultado, className }: PrioridadesEmAbert
           return (
             <div className={estilos.conteudo}>
               <p className={estilos.total}>
-                <strong>{formatarNumero(total)}</strong>
+                <strong>
+                  <Contagem valor={total} />
+                </strong>
                 <span>{total === 1 ? 'tarefa em aberto' : 'tarefas em aberto'}</span>
               </p>
               <ul className={estilos.lista}>
@@ -69,7 +82,7 @@ export function PrioridadesEmAberto({ resultado, className }: PrioridadesEmAbert
                     '--indice': indice,
                   } as CSSProperties;
                   return (
-                    <li key={prioridade} className={estilos.linha} style={estilo}>
+                    <li key={prioridade} className={`${estilos.linha} item-em-cascata`} style={estilo}>
                       <span className={estilos.nome}>
                         <Icone size={14} strokeWidth={2.25} aria-hidden="true" className={estilos.icone} />
                         {rotuloPrioridade[prioridade]}

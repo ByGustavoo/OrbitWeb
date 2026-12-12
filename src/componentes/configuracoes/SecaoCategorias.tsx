@@ -3,8 +3,9 @@ import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Pencil, Plus, Tags } from 'lucide-react';
 import { descreverFalha, ehErroApi } from '@/api/tratamentoErros';
-import { Botao, BotaoIcone, CabecalhoPainel, EsqueletoLista, EstadoErro, EstadoVazio, Painel } from '@/componentes/ui';
+import { Botao, BotaoIcone, CabecalhoPainel, EsqueletoLista, EstadoErro, EstadoVazio, ItemAnimado, Painel } from '@/componentes/ui';
 import { useDadosAssincronos } from '@/ganchos/useDadosAssincronos';
+import { usePresencaLista } from '@/ganchos/usePresencaLista';
 import { coresDaPaleta } from '@/modelos/cores';
 import type { CategoriaDTO, CategoriaEnvioDTO } from '@/modelos/comum';
 import { useAlteracoes } from '@/provedores/ProvedorAlteracoes';
@@ -25,6 +26,8 @@ interface EstadoFormulario {
   aberto: boolean;
   categoria: CategoriaDTO | null;
 }
+
+const chaveDaCategoria = (categoria: CategoriaDTO) => categoria.id;
 
 function descreverUso(quantidade: number): string {
   return quantidade === 0 ? 'Nenhuma tarefa' : pluralizar(quantidade, 'tarefa', 'tarefas');
@@ -85,6 +88,7 @@ export function SecaoCategorias({ id, idTitulo }: SecaoConfiguracaoProps) {
   };
 
   const lista = categorias.dados;
+  const presentes = usePresencaLista(lista ?? [], chaveDaCategoria);
 
   return (
     <Painel id={id} aria-labelledby={idTitulo} className={juntarClasses(estilos.secao, estilosCategorias.secao)}>
@@ -128,17 +132,18 @@ export function SecaoCategorias({ id, idTitulo }: SecaoConfiguracaoProps) {
         />
       ) : (
         <ul className={estilosCategorias.lista}>
-          {lista.map((categoria) => (
-            <li
-              key={categoria.id}
-              className={juntarClasses(estilosCategorias.item, categoria.id === idDestacada && estilosCategorias.destacada)}
-              style={{ '--cor-categoria': coresDaPaleta(categoria.cor).texto } as CSSProperties}
+          {presentes.map(({ chave, item: categoria, saindo }, indice) => (
+            <ItemAnimado
+              key={chave}
+              saindo={saindo}
+              className={juntarClasses(estilosCategorias.item, 'item-em-cascata', categoria.id === idDestacada && estilosCategorias.destacada)}
+              style={{ '--cor-categoria': coresDaPaleta(categoria.cor).texto, '--indice': indice } as CSSProperties}
             >
               <span className={estilosCategorias.cor} aria-hidden="true" />
               <span className={estilosCategorias.nome}>{categoria.nome}</span>
               <span className={estilosCategorias.uso}>{descreverUso(categoria.quantidadeTarefas)}</span>
               <BotaoIcone icone={Pencil} rotulo={`Editar ${categoria.nome}`} tamanho="sm" onClick={() => abrirEdicao(categoria)} />
-            </li>
+            </ItemAnimado>
           ))}
         </ul>
       )}

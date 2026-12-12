@@ -8,6 +8,7 @@ import {
   CampoSelecao,
   CampoTexto,
   DialogoConfirmacao,
+  Expansivel,
   Interruptor,
   Modal,
   SeletorData,
@@ -390,36 +391,36 @@ export function FormularioTarefa({ aberto, tarefa, dataPadrao, aoFechar, aoEnvia
               />
               {temData ? (
                 <Interruptor
-                  className={estilos.interruptorAlinhado}
+                  className={`${estilos.interruptorAlinhado} revelar`}
                   rotulo="Dia inteiro"
                   descricao="Sem horário definido"
                   ligado={estado.diaInteiro}
                   aoMudar={(ligado) => mudar('diaInteiro', ligado)}
                 />
               ) : null}
-              {usaHorario ? (
-                <>
-                  <SeletorHorario
-                    id={idCampo('horarioInicio')}
-                    rotulo="Início"
-                    valor={estado.horarioInicio}
-                    aoMudar={(valor) => mudar('horarioInicio', valor)}
-                    textoVazio="Sem horário"
-                    erro={erro('horarioInicio')}
-                  />
-                  <SeletorHorario
-                    id={idCampo('horarioFim')}
-                    rotulo="Fim"
-                    valor={estado.horarioFim}
-                    aoMudar={(valor) => mudar('horarioFim', valor)}
-                    textoVazio="Sem horário"
-                    desabilitado={!estado.horarioInicio && !estado.horarioFim}
-                    erro={erro('horarioFim')}
-                    dica={!estado.horarioInicio && !estado.horarioFim ? 'Defina o início primeiro.' : undefined}
-                  />
-                </>
-              ) : null}
             </div>
+            <Expansivel aberto={usaHorario} vao="var(--espaco-4)">
+              <div className={estilos.grade}>
+                <SeletorHorario
+                  id={idCampo('horarioInicio')}
+                  rotulo="Início"
+                  valor={estado.horarioInicio}
+                  aoMudar={(valor) => mudar('horarioInicio', valor)}
+                  textoVazio="Sem horário"
+                  erro={erro('horarioInicio')}
+                />
+                <SeletorHorario
+                  id={idCampo('horarioFim')}
+                  rotulo="Fim"
+                  valor={estado.horarioFim}
+                  aoMudar={(valor) => mudar('horarioFim', valor)}
+                  textoVazio="Sem horário"
+                  desabilitado={!estado.horarioInicio && !estado.horarioFim}
+                  erro={erro('horarioFim')}
+                  dica={!estado.horarioInicio && !estado.horarioFim ? 'Defina o início primeiro.' : undefined}
+                />
+              </div>
+            </Expansivel>
           </fieldset>
 
           <fieldset className={estilos.secao}>
@@ -490,7 +491,7 @@ export function FormularioTarefa({ aberto, tarefa, dataPadrao, aoFechar, aoEnvia
               desabilitado={!temData}
               aoMudar={(ligado) => mudar('recorrente', ligado)}
             />
-            {temData && estado.recorrente ? (
+            <Expansivel aberto={temData && estado.recorrente} vao="var(--espaco-4)">
               <CamposRecorrencia
                 valores={estado.recorrencia}
                 dataInicial={estado.data}
@@ -501,7 +502,7 @@ export function FormularioTarefa({ aberto, tarefa, dataPadrao, aoFechar, aoEnvia
                   mudar('recorrencia', { ...estado.recorrencia, ...parcial });
                 }}
               />
-            ) : null}
+            </Expansivel>
           </fieldset>
         </form>
       </Modal>

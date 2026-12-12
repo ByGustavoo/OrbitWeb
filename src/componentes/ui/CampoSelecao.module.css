@@ -24,6 +24,9 @@
   font-size: var(--tamanho-sm);
   cursor: pointer;
   user-select: none;
+  animation: entrarOpcao 240ms var(--curva-saida) backwards;
+  animation-delay: calc(40ms + min(var(--indice, 0), 8) * 22ms);
+  transition: background-color var(--duracao-rapida) var(--curva-saida);
 }
 
 .ativa {
@@ -69,4 +72,11 @@
 
 .marcaVisivel {
   opacity: 1;
+}
+
+@keyframes entrarOpcao {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
