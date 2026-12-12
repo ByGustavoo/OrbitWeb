@@ -7,9 +7,11 @@ import { SecaoCategorias } from '@/componentes/configuracoes/SecaoCategorias';
 import { SecaoPomodoro } from '@/componentes/configuracoes/SecaoPomodoro';
 import { SecaoVersoes } from '@/componentes/configuracoes/SecaoVersoes';
 import { CabecalhoPagina } from '@/componentes/layout/CabecalhoPagina';
+import { useIndicadorDeslizante } from '@/ganchos/useIndicadorDeslizante';
 import { useParametrosPagina } from '@/ganchos/useParametrosPagina';
 import { useTituloDocumento } from '@/ganchos/useTituloDocumento';
 import { juntarClasses } from '@/utilitarios/juntarClasses';
+import { prefereMovimentoReduzido } from '@/utilitarios/movimento';
 import estilos from './PaginaConfiguracoes.module.css';
 
 type ChaveSecao = 'aparencia' | 'pomodoro' | 'categorias' | 'versoes';
@@ -39,15 +41,13 @@ function ehChaveSecao(valor: string | null): valor is ChaveSecao {
   return itensIndice.some((item) => item.chave === valor);
 }
 
-function prefereMovimentoReduzido(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 export default function PaginaConfiguracoes() {
   useTituloDocumento('Configurações');
   const [parametros, definirParametros] = useParametrosPagina();
   const secaoPedida = parametros.get('secao');
   const [ativa, setAtiva] = useState<ChaveSecao>(ehChaveSecao(secaoPedida) ? secaoPedida : 'aparencia');
+  const indiceRef = useRef<HTMLElement>(null);
+  useIndicadorDeslizante(indiceRef, ativa);
   const rolagemProgramada = useRef<ChaveSecao | null>(null);
   const temporizadorRolagem = useRef(0);
   const secaoPedidaAtendida = useRef(false);
@@ -125,13 +125,15 @@ export default function PaginaConfiguracoes() {
       <CabecalhoPagina titulo="Configurações" descricao="Ajuste a aparência, o ritmo do Pomodoro e as categorias das suas tarefas." />
 
       <div className={estilos.estrutura}>
-        <nav className={estilos.indice} aria-label="Seções das configurações">
+        <nav ref={indiceRef} className={estilos.indice} aria-label="Seções das configurações">
+          <span className={estilos.indicador} aria-hidden="true" />
           <ul className={estilos.listaIndice}>
             {itensIndice.map(({ chave, rotulo, icone: Icone }) => (
               <li key={chave}>
                 <a
                   href={`#${idSecao(chave)}`}
                   className={juntarClasses(estilos.itemIndice, ativa === chave && estilos.itemAtivo)}
+                  data-ativo={ativa === chave}
                   aria-current={ativa === chave ? 'true' : undefined}
                   onClick={(evento) => irPara(evento, chave)}
                 >

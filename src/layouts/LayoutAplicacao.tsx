@@ -7,6 +7,7 @@ import { CHAVE_MENU_RECOLHIDO, ID_CONTEUDO_PRINCIPAL } from '@/configuracoes/apl
 import { useArmazenamentoLocal } from '@/ganchos/useArmazenamentoLocal';
 import { useMenuEmGaveta } from '@/ganchos/useConsultaMidia';
 import { useTravarRolagem } from '@/ganchos/useTravarRolagem';
+import { useTrocaDePagina } from '@/provedores/ProvedorTrocaDePagina';
 import { juntarClasses } from '@/utilitarios/juntarClasses';
 import estilos from './LayoutAplicacao.module.css';
 
@@ -15,13 +16,15 @@ export function LayoutAplicacao() {
   const [gavetaAberta, setGavetaAberta] = useState(false);
   const emGaveta = useMenuEmGaveta();
   const localizacao = useLocation();
+  const { caminhoAtual, saindo } = useTrocaDePagina();
   const botaoMenuRef = useRef<HTMLButtonElement>(null);
   const primeiraRenderizacao = useRef(true);
 
   const fecharGaveta = useCallback(() => setGavetaAberta(false), []);
 
+  useEffect(() => setGavetaAberta(false), [caminhoAtual]);
+
   useEffect(() => {
-    setGavetaAberta(false);
     if (primeiraRenderizacao.current) {
       primeiraRenderizacao.current = false;
       return;
@@ -58,7 +61,7 @@ export function LayoutAplicacao() {
           aoAbrirMenu={() => setGavetaAberta(true)}
         />
         <main className={estilos.conteudo} id={ID_CONTEUDO_PRINCIPAL} tabIndex={-1}>
-          <div className={estilos.limite} key={localizacao.pathname}>
+          <div className={juntarClasses(estilos.limite, saindo && estilos.limiteSaindo)} key={localizacao.pathname}>
             <Suspense fallback={<EsqueletoLista linhas={5} rotulo="Carregando a página…" />}>
               <Outlet />
             </Suspense>

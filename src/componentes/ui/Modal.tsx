@@ -1,19 +1,34 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { useTravarRolagem } from '@/ganchos/useTravarRolagem';
 import { devolverFoco, focaveisVisiveis, manterTabDentro } from '@/utilitarios/foco';
 import { juntarClasses } from '@/utilitarios/juntarClasses';
+import { pontoDaInteracao } from '@/utilitarios/origemInteracao';
 import { BotaoIcone } from './BotaoIcone';
 import estilos from './Modal.module.css';
 
-const DURACAO_SAIDA_MS = 200;
+export const DURACAO_SAIDA_MODAL_MS = 220;
+const ALCANCE_MAXIMO_DA_ORIGEM_PX = 520;
 
 const pilhaModais: symbol[] = [];
 
 function estaNoTopo(identificador: symbol): boolean {
   return pilhaModais[pilhaModais.length - 1] === identificador;
+}
+
+function limitar(valor: number): number {
+  return Math.min(Math.max(valor, -ALCANCE_MAXIMO_DA_ORIGEM_PX), ALCANCE_MAXIMO_DA_ORIGEM_PX);
+}
+
+function aproximarDaOrigem(painel: HTMLElement): void {
+  const ponto = pontoDaInteracao();
+  if (!ponto) return;
+  const desvioX = limitar(ponto.x - (painel.offsetLeft + painel.offsetWidth / 2));
+  const desvioY = limitar(ponto.y - (painel.offsetTop + painel.offsetHeight / 2));
+  painel.style.setProperty('--origem-x', `calc(50% + ${desvioX}px)`);
+  painel.style.setProperty('--origem-y', `calc(50% + ${desvioY}px)`);
 }
 
 export interface ModalProps {
@@ -61,9 +76,13 @@ export function Modal({
       setMontado(false);
       setSaindo(false);
       devolverFoco(origemRef.current);
-    }, DURACAO_SAIDA_MS);
+    }, DURACAO_SAIDA_MODAL_MS);
     return () => window.clearTimeout(temporizador);
   }, [aberto, montado]);
+
+  useLayoutEffect(() => {
+    if (montado && painelRef.current) aproximarDaOrigem(painelRef.current);
+  }, [montado]);
 
   useTravarRolagem(montado);
 
@@ -126,10 +145,10 @@ export function Modal({
               </p>
             ) : null}
           </div>
-          <BotaoIcone icone={X} rotulo="Fechar" tamanho="sm" onClick={aoFechar} className={estilos.fechar} />
+          <BotaoIcone icone={X} rotulo="Fechar" tamanho="sm" onClick={aoFechar} className={juntarClasses(estilos.fechar, 'botao-fechar')} />
         </header>
 
-        {children ? <div className={estilos.conteudo}>{children}</div> : null}
+        {children ? <div className={estilos.conteudo} data-limite-flutuante="">{children}</div> : null}
 
         {rodape ? <footer className={estilos.rodape}>{rodape}</footer> : null}
       </div>

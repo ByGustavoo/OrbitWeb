@@ -146,6 +146,7 @@
 
 .mensagemErro {
   color: var(--erro);
+  animation: surgirMensagem var(--duracao-base) var(--curva-saida);
 }
 
 .mensagemSucesso {
@@ -160,7 +161,7 @@
 @keyframes surgirMensagem {
   from {
     opacity: 0;
-    transform: translateY(-2px);
+    transform: translateY(-4px);
   }
 }
 

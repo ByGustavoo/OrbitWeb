@@ -6,7 +6,12 @@
   border: 1px solid var(--borda-forte);
   border-radius: var(--raio-pilula);
   background-color: var(--superficie);
-  animation: entrar var(--duracao-lenta) var(--curva-saida);
+  animation: entrar 420ms var(--curva-mola);
+}
+
+.saindo {
+  pointer-events: none;
+  animation: sair 200ms var(--curva-entrada) forwards;
 }
 
 .link {
@@ -123,7 +128,14 @@
 @keyframes entrar {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-10px) scale(0.92);
+  }
+}
+
+@keyframes sair {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.94);
   }
 }
 

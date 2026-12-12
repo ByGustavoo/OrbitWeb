@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Botao, BotaoIcone, Flutuante, IndicadorGiratorio } from '@/componentes/ui';
+import { useSentido } from '@/ganchos/useSentido';
 import { NOMES_MESES, capitalizar } from '@/utilitarios/datas';
 import { formatarMesAno } from '@/utilitarios/formatacao';
 import { juntarClasses } from '@/utilitarios/juntarClasses';
@@ -23,6 +24,7 @@ export function NavegacaoCalendario({ mes, hoje, carregando, noDiaDeHoje, aoMuda
   const idPainel = useId();
   const [aberto, setAberto] = useState(false);
   const titulo = formatarMesAno(mes);
+  const sentido = useSentido(mes.getFullYear() * 12 + mes.getMonth());
 
   const fechar = useCallback((devolverFoco: boolean) => {
     setAberto(false);
@@ -43,7 +45,9 @@ export function NavegacaoCalendario({ mes, hoje, carregando, noDiaDeHoje, aoMuda
           aria-controls={aberto ? idPainel : undefined}
           onClick={() => setAberto((atual) => !atual)}
         >
-          <span>{titulo}</span>
+          <span key={titulo} className="texto-trocado" style={{ '--sentido': sentido } as CSSProperties}>
+            {titulo}
+          </span>
           <span className="visualmente-oculto">. Escolher mês e ano</span>
           <ChevronDown size={18} strokeWidth={2.25} aria-hidden="true" className={juntarClasses(estilos.seta, aberto && estilos.setaAberta)} />
         </button>

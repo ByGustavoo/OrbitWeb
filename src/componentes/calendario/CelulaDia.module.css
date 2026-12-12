@@ -75,6 +75,11 @@
   animation: pulsar var(--duracao-lenta) var(--curva-mola);
 }
 
+.sinal,
+.excedente {
+  animation: surgirPonto var(--duracao-lenta) var(--curva-mola) 120ms backwards;
+}
+
 .sinal {
   position: absolute;
   top: calc(var(--espaco-2) + 7px);
@@ -106,6 +111,8 @@
   height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
+  animation: surgirPonto var(--duracao-lenta) var(--curva-mola) backwards;
+  animation-delay: calc(var(--indice, 0) * 40ms);
 }
 
 .aFazer {
@@ -130,6 +137,13 @@
   font-weight: var(--peso-medio);
   font-variant-numeric: tabular-nums;
   line-height: 1;
+}
+
+@keyframes surgirPonto {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
 }
 
 @keyframes pulsar {

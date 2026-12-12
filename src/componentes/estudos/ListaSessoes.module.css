@@ -46,7 +46,7 @@
   border-radius: var(--raio-md);
 }
 
-.destacada {
+.destacada .botao {
   animation: destacar 2.4s var(--curva-saida);
 }
 
@@ -133,7 +133,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .destacada {
+  .destacada .botao {
     animation: none;
   }
 }

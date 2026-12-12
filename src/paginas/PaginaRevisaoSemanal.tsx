@@ -137,7 +137,7 @@ export default function PaginaRevisaoSemanal() {
 
     if (semanaSemRegistros(revisao)) {
       return (
-        <div key={semana} className={`${estilos.grade} ${estilos.surgir}`}>
+        <div key={semana} className={`${estilos.grade} cascata-paineis`}>
           <Painel className={estilos.inteiro}>
             <EstadoVazio
               icone={History}
@@ -162,7 +162,7 @@ export default function PaginaRevisaoSemanal() {
     const totalMinutos = revisao.porDia.reduce((soma, dia) => soma + dia.minutosEstudo, 0);
 
     return (
-      <div key={semana} className={`${estilos.grade} ${estilos.surgir}`}>
+      <div key={semana} className={`${estilos.grade} cascata-paineis`}>
         <div className={estilos.inteiro}>
           <ResumoSemana revisao={revisao} />
         </div>

@@ -280,8 +280,8 @@ export function Cronometro({ atividades, idAtividadeNova, aoCriarAtividade, aoPe
       ) : (
         <>
           <div className={estilos.palco}>
-            <p className={estilos.legenda}>{legenda(estado, leitura, modo)}</p>
-            <p className={juntarClasses(estilos.atividadeAtual, !atividadeExibida && estilos.semAtividade)}>
+            <p key={estado} className={estilos.legenda}>{legenda(estado, leitura, modo)}</p>
+            <p key={atividadeExibida?.id ?? 'nenhuma'} className={juntarClasses(estilos.atividadeAtual, !atividadeExibida && estilos.semAtividade)}>
               {atividadeExibida ? (
                 <>
                   <span className={estilos.corAtividade} aria-hidden="true" />

@@ -5,7 +5,7 @@ import { CabecalhoPagina } from '@/componentes/layout/CabecalhoPagina';
 import { BarraFiltrosTarefas } from '@/componentes/tarefas/BarraFiltrosTarefas';
 import type { FiltroSituacao, FiltrosListaTarefas } from '@/componentes/tarefas/BarraFiltrosTarefas';
 import { ListaTarefas } from '@/componentes/tarefas/ListaTarefas';
-import { Botao, Esqueleto, EsqueletoLista, EstadoErro, EstadoVazio, GrupoOpcoes, Paginacao, Painel } from '@/componentes/ui';
+import { Botao, Esqueleto, EsqueletoLista, EstadoErro, EstadoVazio, GrupoOpcoes, Paginacao, Painel, Presenca } from '@/componentes/ui';
 import { useDadosAssincronos } from '@/ganchos/useDadosAssincronos';
 import { useParametrosPagina } from '@/ganchos/useParametrosPagina';
 import { useHojeIso } from '@/ganchos/useHojeIso';
@@ -249,7 +249,7 @@ export default function PaginaTarefas() {
     <>
       <CabecalhoPagina titulo="Tarefas" descricao="Encontre, filtre e organize todas as suas tarefas." />
 
-      <Painel className={estilos.painel}>
+      <Painel className={`${estilos.painel} entrada-painel`}>
         <div className={estilos.topo}>
           <GrupoOpcoes
             rotulo="Visão"
@@ -261,7 +261,7 @@ export default function PaginaTarefas() {
             valor={visao}
             aoMudar={mudarVisao}
           />
-          {visao === 'atrasadas' && (contagens.dados?.paraMover ?? 0) > 0 ? (
+          <Presenca visivel={visao === 'atrasadas' && (contagens.dados?.paraMover ?? 0) > 0}>
             <Botao
               variante="secundario"
               tamanho="sm"
@@ -271,7 +271,7 @@ export default function PaginaTarefas() {
             >
               Mover todas para hoje
             </Botao>
-          ) : null}
+          </Presenca>
         </div>
 
         <BarraFiltrosTarefas

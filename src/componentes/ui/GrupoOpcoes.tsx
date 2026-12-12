@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
+import { useIndicadorDeslizante } from '@/ganchos/useIndicadorDeslizante';
 import { juntarClasses } from '@/utilitarios/juntarClasses';
 import estilos from './GrupoOpcoes.module.css';
 
@@ -25,11 +26,19 @@ export function GrupoOpcoes<T extends string>({
   className,
 }: GrupoOpcoesProps<T>) {
   const nome = useId();
+  const grupoRef = useRef<HTMLDivElement>(null);
+  useIndicadorDeslizante(grupoRef, valor);
 
   return (
-    <div role="radiogroup" aria-label={rotulo} className={juntarClasses(estilos.grupo, estilos[tamanho], className)}>
+    <div
+      ref={grupoRef}
+      role="radiogroup"
+      aria-label={rotulo}
+      className={juntarClasses(estilos.grupo, estilos[tamanho], className)}
+    >
+      <span className={estilos.indicador} aria-hidden="true" />
       {opcoes.map((opcao) => (
-        <label key={opcao.valor} className={estilos.opcao}>
+        <label key={opcao.valor} className={estilos.opcao} data-ativo={valor === opcao.valor}>
           <input
             type="radio"
             name={nome}

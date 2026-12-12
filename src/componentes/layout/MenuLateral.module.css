@@ -91,6 +91,13 @@
   }
 }
 
+@keyframes entrarItem {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+
 @keyframes descricaoEntrar {
   from {
     opacity: 0;
@@ -115,6 +122,8 @@
 }
 
 .navegacao {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -143,6 +152,31 @@
   height: 1px;
   margin: calc(var(--espaco-1) + 2px) var(--espaco-3);
   background-color: var(--borda);
+}
+
+.indicador {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  height: var(--indicador-altura, 0);
+  border-radius: var(--raio-md);
+  background-color: var(--destaque-suave);
+  opacity: 0;
+  transform: translateY(var(--indicador-y, 0)) scale(0.96);
+  transition:
+    opacity var(--duracao-base) var(--curva-saida),
+    transform 420ms var(--curva-saida);
+}
+
+.navegacao[data-indicador] .indicador {
+  opacity: 1;
+  transform: translateY(var(--indicador-y, 0));
+}
+
+.navegacao[data-indicador='posicionado'] .indicador {
+  transition: none;
 }
 
 .itens {
@@ -200,6 +234,10 @@
   background-color: var(--destaque-suave);
   opacity: 1;
   transform: scale(1);
+}
+
+.navegacao .itemAtivo::before {
+  opacity: 0;
 }
 
 .iconeItem {
@@ -267,7 +305,7 @@
     color: var(--destaque);
   }
 
-  .item:hover::before {
+  .item:not(.itemAtivo):hover::before {
     opacity: 1;
     transform: scale(1);
   }
@@ -296,6 +334,19 @@
     transition:
       transform var(--duracao-lenta) var(--curva-saida),
       visibility 0s linear var(--duracao-lenta);
+  }
+
+  .abertoEmGaveta .navegacao li,
+  .abertoEmGaveta .tituloSecao {
+    animation: entrarItem var(--duracao-lenta) var(--curva-saida) 90ms backwards;
+  }
+
+  .abertoEmGaveta .secao:nth-of-type(2) :is(li, .tituloSecao) {
+    animation-delay: 130ms;
+  }
+
+  .abertoEmGaveta .secao:nth-of-type(n + 3) :is(li, .tituloSecao) {
+    animation-delay: 170ms;
   }
 
   .abertoEmGaveta {

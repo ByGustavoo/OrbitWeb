@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { CalendarPlus, Plus } from 'lucide-react';
-import { ItemTarefa } from '@/componentes/tarefas/ItemTarefa';
+import { ItensTarefa } from '@/componentes/tarefas/ItensTarefa';
 import { Botao, CabecalhoPainel, EsqueletoLista, EstadoErro, EstadoVazio, Painel } from '@/componentes/ui';
 import { coresDaPaleta } from '@/modelos/cores';
 import type { SessaoEstudoDTO } from '@/modelos/estudos';
@@ -73,7 +73,9 @@ export function AgendaDia({
       <CabecalhoPainel
         titulo={
           <span id={idTitulo} aria-live="polite">
-            {titulo}
+            <span key={dia} className="texto-trocado">
+              {titulo}
+            </span>
           </span>
         }
         descricao={
@@ -113,20 +115,15 @@ export function AgendaDia({
             }
           />
         ) : (
-          <ul className={estilos.lista}>
-            {ordenar(tarefas).map((tarefa, indice) => (
-              <ItemTarefa
-                key={tarefa.id}
-                tarefa={tarefa}
-                hojeIso={hojeIso}
-                indice={indice}
-                mostrarSituacao
-                enviando={idsEnviando.has(tarefa.id)}
-                aoAlternarConclusao={aoAlternarConclusao}
-                aoAbrir={aoAbrir}
-              />
-            ))}
-          </ul>
+          <ItensTarefa
+            className={estilos.lista}
+            tarefas={ordenar(tarefas)}
+            hojeIso={hojeIso}
+            mostrarSituacao
+            idsEnviando={idsEnviando}
+            aoAlternarConclusao={aoAlternarConclusao}
+            aoAbrir={aoAbrir}
+          />
         )}
       </div>
 
@@ -142,11 +139,11 @@ export function AgendaDia({
           <ul className={estilos.listaEstudos}>
             {[...sessoes]
               .sort((a, b) => a.inicio.localeCompare(b.inicio))
-              .map((sessao) => (
+              .map((sessao, indice) => (
                 <li
                   key={sessao.id}
-                  className={estilos.sessao}
-                  style={{ '--cor-atividade': coresDaPaleta(sessao.atividade.cor).texto } as CSSProperties}
+                  className={`${estilos.sessao} item-em-cascata`}
+                  style={{ '--cor-atividade': coresDaPaleta(sessao.atividade.cor).texto, '--indice': indice } as CSSProperties}
                 >
                   <span className={estilos.corSessao} aria-hidden="true" />
                   <span className={estilos.nomeSessao}>{sessao.atividade.nome}</span>

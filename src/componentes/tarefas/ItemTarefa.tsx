@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { CalendarClock, CalendarDays, Repeat } from 'lucide-react';
-import { IndicadorGiratorio } from '@/componentes/ui';
+import { IndicadorGiratorio, ItemAnimado } from '@/componentes/ui';
 import { coresDaPrioridade } from '@/modelos/cores';
 import type { TarefaDTO } from '@/modelos/tarefas';
 import { formatarDiaRelativo } from '@/utilitarios/formatacao';
@@ -17,6 +17,7 @@ export interface ItemTarefaProps {
   aoAlternarConclusao: (tarefa: TarefaDTO) => void;
   aoAbrir?: (tarefa: TarefaDTO) => void;
   indice?: number;
+  saindo?: boolean;
 }
 
 function Quando({ tarefa, className }: { tarefa: TarefaDTO; className?: string }) {
@@ -50,6 +51,7 @@ export function ItemTarefa({
   aoAlternarConclusao,
   aoAbrir,
   indice = 0,
+  saindo = false,
 }: ItemTarefaProps) {
   const concluida = tarefa.situacao === 'CONCLUIDA';
   const cancelada = tarefa.situacao === 'CANCELADA';
@@ -58,7 +60,8 @@ export function ItemTarefa({
   const estilo = { '--cor-prioridade': coresDaPrioridade(tarefa.prioridade).texto, '--indice': indice } as CSSProperties;
 
   return (
-    <li
+    <ItemAnimado
+      saindo={saindo}
       className={juntarClasses(
         estilos.item,
         'item-em-cascata',
@@ -133,6 +136,6 @@ export function ItemTarefa({
       <span className={estilos.prioridade}>
         <SeloPrioridade prioridade={tarefa.prioridade} />
       </span>
-    </li>
+    </ItemAnimado>
   );
 }

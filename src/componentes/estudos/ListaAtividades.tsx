@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { ArchiveRestore, BookOpen, ChevronRight, CircleCheck, Pencil, Plus } from 'lucide-react';
-import { BarraProgresso, Botao, BotaoIcone, CabecalhoPainel, EsqueletoLista, EstadoErro, EstadoVazio, Painel } from '@/componentes/ui';
+import { BarraProgresso, Botao, BotaoIcone, CabecalhoPainel, EsqueletoLista, EstadoErro, EstadoVazio, ItemAnimado, Painel } from '@/componentes/ui';
+import { usePresencaLista } from '@/ganchos/usePresencaLista';
 import { coresDaPaleta } from '@/modelos/cores';
 import type { AtividadeEstudoDTO, EstudoPorAtividadeDTO } from '@/modelos/estudos';
 import { formatarDuracao, formatarDuracaoPorExtenso, formatarTempoRelativo, pluralizar } from '@/utilitarios/formatacao';
@@ -23,6 +24,8 @@ export interface ListaAtividadesProps {
   className?: string;
 }
 
+const chaveDaAtividade = (atividade: AtividadeEstudoDTO) => atividade.id;
+
 function descreverUltimoEstudo(instante: string | null): string {
   if (!instante) return '';
   const relativo = formatarTempoRelativo(instante);
@@ -35,8 +38,12 @@ function LinhaAtividade({
   total,
   emAndamento,
   pausada,
+  indice,
+  saindo,
   aoEditar,
 }: {
+  indice: number;
+  saindo: boolean;
   atividade: AtividadeEstudoDTO;
   semana: EstudoPorAtividadeDTO | undefined;
   total: EstudoPorAtividadeDTO | undefined;
@@ -50,7 +57,11 @@ function LinhaAtividade({
   const batida = meta !== null && minutosSemana >= meta;
 
   return (
-    <li className={estilos.item} style={{ '--cor-atividade': cores.texto } as CSSProperties}>
+    <ItemAnimado
+      saindo={saindo}
+      className={juntarClasses(estilos.item, 'item-em-cascata')}
+      style={{ '--cor-atividade': cores.texto, '--indice': indice } as CSSProperties}
+    >
       <div className={estilos.identificacao}>
         <span className={estilos.cor} aria-hidden="true" />
         <h3 className={estilos.nome}>{atividade.nome}</h3>
@@ -100,7 +111,7 @@ function LinhaAtividade({
       </p>
 
       <BotaoIcone icone={Pencil} rotulo={`Editar ${atividade.nome}`} tamanho="sm" className={estilos.editar} onClick={() => aoEditar(atividade)} />
-    </li>
+    </ItemAnimado>
   );
 }
 
@@ -120,6 +131,7 @@ export function ListaAtividades({
   className,
 }: ListaAtividadesProps) {
   const ativas = (atividades ?? []).filter((atividade) => !atividade.arquivada);
+  const ativasPresentes = usePresencaLista(ativas, chaveDaAtividade);
   const arquivadas = (atividades ?? []).filter((atividade) => atividade.arquivada);
   const carregado = atividades !== null && semana !== null && total !== null;
 
@@ -163,9 +175,11 @@ export function ListaAtividades({
             <p className={estilos.semAtivas}>Todas as atividades estão arquivadas. Crie uma nova ou desarquive uma delas.</p>
           ) : (
             <ul className={estilos.lista}>
-              {ativas.map((atividade) => (
+              {ativasPresentes.map(({ chave, item: atividade, saindo }, indice) => (
                 <LinhaAtividade
-                  key={atividade.id}
+                  key={chave}
+                  indice={indice}
+                  saindo={saindo}
                   atividade={atividade}
                   semana={semana.get(atividade.id)}
                   total={total.get(atividade.id)}

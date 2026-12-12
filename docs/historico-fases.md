@@ -1154,7 +1154,7 @@ visões de dias, meses e anos), `SeletorHorario` (colunas de hora e minuto), `Fl
 painéis que abrem junto de um campo; abre sempre abaixo dele: quando falta espaço, rola o
 contêiner do campo (ou a página, descontando o cabeçalho fixo), cria uma folga no fim dele
 enquanto o painel está aberto quando o campo é o último, e limita a altura do painel ao que sobra
-na tela), `CaixaSelecao`, `GrupoRadio`, `Interruptor`, `GrupoOpcoes`, `Selo`, `Painel` +
+na tela ou, dentro de um modal, na área de conteúdo dele), `CaixaSelecao`, `GrupoRadio`, `Interruptor`, `GrupoOpcoes`, `Selo`, `Painel` +
 `CabecalhoPainel`, `Modal` (folha inferior no celular), `DialogoConfirmacao`, `Notificacao`
 (com ação opcional, como "Desfazer"), `Esqueleto`, `EsqueletoLista`, `EsqueletoCartao`,
 `IndicadorGiratorio`, `EstadoVazio`, `EstadoErro`. Selos de domínio em
@@ -1824,3 +1824,24 @@ Sugestões aprovadas:
   `prefers-reduced-motion`.
 - `paginasProvisorias.tsx` e `PaginaProvisoria.tsx` foram removidos: Configurações era a última
   tela provisória.
+
+---
+
+## 23. Movimento das telas e notificações do PrismaWeb
+
+Pedido: melhorar as animações de entrada e de saída em todas as telas, deixar as notificações iguais
+às do PrismaWeb e impedir que a lista de Categoria passe do modal "Nova tarefa".
+
+- **Notificações:** entram da direita com mola, o ícone se desenha com um halo, o texto chega logo
+  depois, e a saída desliza para fora enquanto o espaço se fecha. Uma notificação repetida pulsa e
+  mostra a contagem ("2×"). No toque, arrastar para a direita dispensa. As durações também são as do
+  PrismaWeb. O botão de ação ("Desfazer") é só do Orbit e foi mantido.
+- **Painéis de campo dentro de modais:** listas, calendário e horário ficam entre o cabeçalho e o rodapé
+  do modal. Quando falta espaço, o conteúdo rola até caber; num modal curto, o próprio modal cresce e
+  volta ao tamanho ao fechar. Antes, o limite era a janela, e a lista cobria o rodapé e saía do modal.
+  A regra de abrir sempre abaixo do campo continua.
+- **Telas:** saída e entrada de página, painéis em cascata, itens que saem da lista, marca deslizante
+  nas abas, no menu e no índice das Configurações, troca de mês e de semana com direção, campos
+  condicionais que expandem e recolhem, e saída do mini cronômetro. O resumo está em
+  [`arquitetura.md`](arquitetura.md#movimento).
+- As páginas são baixadas 1,5 s depois da primeira tela, para a troca não passar pelo esqueleto.

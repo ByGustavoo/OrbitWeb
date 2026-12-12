@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FilterX } from 'lucide-react';
-import { Botao, CampoBusca, CampoSelecao, GrupoOpcoes, SeletorData } from '@/componentes/ui';
+import { Botao, CampoBusca, CampoSelecao, GrupoOpcoes, Presenca, SeletorData } from '@/componentes/ui';
 import type { OpcaoSelecao } from '@/componentes/ui';
 import type { AreaHistorico } from '@/modelos/enumeracoes';
 import type { PeriodoHistorico } from '@/modelos/historico';
@@ -81,11 +81,11 @@ export function BarraFiltrosHistorico({
           valor={filtros.area ?? 'TUDO'}
           aoMudar={(valor) => aoMudarArea(valor === 'TUDO' ? null : valor)}
         />
-        {temFiltros ? (
-          <Botao variante="terciario" tamanho="sm" icone={FilterX} className={estilos.limpar} onClick={aoLimpar}>
+        <Presenca visivel={temFiltros} className={estilos.limpar}>
+          <Botao variante="terciario" tamanho="sm" icone={FilterX} onClick={aoLimpar}>
             Limpar filtros
           </Botao>
-        ) : null}
+        </Presenca>
       </div>
 
       <div className={estilos.campos}>
@@ -103,24 +103,22 @@ export function BarraFiltrosHistorico({
           valor={filtros.periodo}
           aoMudar={(periodo) => periodo && aoMudarPeriodo(periodo)}
         />
-        {personalizado ? (
-          <div className={estilos.intervalo} role="group" aria-label="Período personalizado">
-            <SeletorData
-              className={estilos.data}
-              rotulo="De"
-              valor={filtros.intervalo.dataInicial}
-              permitirLimpar={false}
-              aoMudar={(data) => data && aoMudarIntervalo('dataInicial', data)}
-            />
-            <SeletorData
-              className={estilos.data}
-              rotulo="Até"
-              valor={filtros.intervalo.dataFinal}
-              permitirLimpar={false}
-              aoMudar={(data) => data && aoMudarIntervalo('dataFinal', data)}
-            />
-          </div>
-        ) : null}
+        <Presenca visivel={personalizado} className={estilos.intervalo} role="group" aria-label="Período personalizado">
+          <SeletorData
+            className={estilos.data}
+            rotulo="De"
+            valor={filtros.intervalo.dataInicial}
+            permitirLimpar={false}
+            aoMudar={(data) => data && aoMudarIntervalo('dataInicial', data)}
+          />
+          <SeletorData
+            className={estilos.data}
+            rotulo="Até"
+            valor={filtros.intervalo.dataFinal}
+            permitirLimpar={false}
+            aoMudar={(data) => data && aoMudarIntervalo('dataFinal', data)}
+          />
+        </Presenca>
       </div>
     </div>
   );

@@ -57,7 +57,8 @@
 }
 
 .textoRevelado {
-  animation: var(--animacao-surgir) var(--duracao-lenta) var(--curva-saida) backwards;
+  display: inline-block;
+  animation: var(--animacao-texto) var(--duracao-lenta) var(--curva-saida) backwards;
 }
 
 .seta {

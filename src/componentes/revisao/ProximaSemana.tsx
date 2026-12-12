@@ -1,5 +1,5 @@
 import { ArrowRight, CalendarPlus, Plus } from 'lucide-react';
-import { ItemTarefa } from '@/componentes/tarefas/ItemTarefa';
+import { ItensTarefa } from '@/componentes/tarefas/ItensTarefa';
 import { Botao, CabecalhoPainel, EstadoVazio, Painel } from '@/componentes/ui';
 import type { ProximaSemanaDTO } from '@/modelos/revisao';
 import type { TarefaDTO } from '@/modelos/tarefas';
@@ -74,20 +74,16 @@ export function ProximaSemana({
         />
       ) : (
         <>
-          <ul className={estilos.lista} aria-label="Tarefas agendadas para a próxima semana">
-            {tarefas.map((tarefa, indice) => (
-              <ItemTarefa
-                key={tarefa.id}
-                tarefa={tarefa}
-                hojeIso={hojeIso}
-                mostrarDia
-                indice={indice}
-                enviando={idsEnviando.has(tarefa.id)}
-                aoAlternarConclusao={aoAlternarConclusao}
-                aoAbrir={aoAbrir}
-              />
-            ))}
-          </ul>
+          <ItensTarefa
+            className={estilos.lista}
+            rotulo="Tarefas agendadas para a próxima semana"
+            tarefas={tarefas}
+            hojeIso={hojeIso}
+            mostrarDia
+            idsEnviando={idsEnviando}
+            aoAlternarConclusao={aoAlternarConclusao}
+            aoAbrir={aoAbrir}
+          />
           {restantes > 0 ? (
             <p className={estilos.restantes}>
               E mais {restantes === 1 ? '1 tarefa' : `${restantes} tarefas`} no calendário.

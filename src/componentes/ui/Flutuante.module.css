@@ -1,7 +1,9 @@
 .flutuante {
+  --recorte-aberto: inset(-40px);
+  --recorte-fechado: inset(-40px -40px 100% -40px);
+
   position: fixed;
   z-index: var(--camada-flutuante);
-  max-width: calc(100vw - var(--espaco-4));
   max-height: var(--altura-disponivel, none);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -9,13 +11,39 @@
   border: 1px solid var(--borda);
   border-radius: var(--raio-lg);
   box-shadow: var(--sombra-flutuante);
-  transform-origin: top left;
-  animation: abrir var(--duracao-base) var(--curva-saida);
+  transform-origin: top center;
+  animation: abrir 280ms var(--curva-saida) backwards;
+}
+
+.saindo {
+  pointer-events: none;
+  animation: fechar 170ms var(--curva-entrada) forwards;
 }
 
 @keyframes abrir {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    clip-path: var(--recorte-fechado);
+    transform: translateY(-6px) scale(0.98);
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  to {
+    clip-path: var(--recorte-aberto);
+  }
+}
+
+@keyframes fechar {
+  from {
+    clip-path: var(--recorte-aberto);
+  }
+
+  to {
+    opacity: 0;
+    clip-path: var(--recorte-fechado);
+    transform: translateY(-6px) scale(0.98);
   }
 }

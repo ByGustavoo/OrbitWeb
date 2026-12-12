@@ -88,8 +88,10 @@ OrbitWeb/
     ├── servicos/           um serviço por recurso
     ├── ganchos/            useDadosAssincronos, useParametrosPagina, useArmazenamentoLocal,
     │                       useConsultaMidia, useContagem, useAgora, useHojeIso,
-    │                       useTituloDocumento, useTravarRolagem
-    ├── provedores/         tema, notificações, alterações, ações de tarefa, cronômetro, lembretes
+    │                       useTituloDocumento, useTravarRolagem, usePresenca, usePresencaLista,
+    │                       useAlturaDeSaida, useIndicadorDeslizante, useSentido
+    ├── provedores/         tema, notificações, alterações, ações de tarefa, cronômetro, lembretes,
+    │                       troca de página
     ├── layouts/            LayoutAplicacao (menu lateral + cabeçalho + conteúdo)
     ├── rotas/              caminhos e tabela de rotas
     ├── paginas/            uma página por rota
@@ -98,7 +100,7 @@ OrbitWeb/
     │   ├── layout/         MenuLateral, Cabecalho, CabecalhoPagina, BotaoTema, MiniCronometro
     │   ├── boasVindas/     tela de boas-vindas e transição
     │   ├── comum/          MarcaOrbit
-    │   ├── tarefas/        ItemTarefa, ListaTarefas, FormularioTarefa, CamposRecorrencia,
+    │   ├── tarefas/        ItemTarefa, ItensTarefa, ListaTarefas, FormularioTarefa, CamposRecorrencia,
     │   │                   EscolhaEscopoAlteracao, DetalhesTarefa, BarraFiltrosTarefas, selos
     │   ├── calendario/     NavegacaoCalendario, GradeMes, CelulaDia, AgendaDia
     │   ├── estudos/        Cronometro, SeletorAtividade, ResumoSessao, FormularioAtividade,
@@ -112,7 +114,8 @@ OrbitWeb/
     │   │                   ProximasAtividades, CargaSemana, PrioridadesEmAberto,
     │   │                   PainelProdutividade, ListaEventosRecentes, MapaCalorEstudo
     │   └── graficos/       GraficoBarras (Recharts)
-    ├── utilitarios/        datas, formatacao, foco, juntarClasses, tituloDocumento
+    ├── utilitarios/        datas, formatacao, foco, juntarClasses, tituloDocumento, movimento,
+    │                       origemInteracao, presencaLista (com testes)
     └── estilos/            tokens.css, temas.css, global.css
 ```
 
@@ -476,6 +479,32 @@ inteira (junto com a escolha de transporte no `clienteHttp`).
   (1500 ms) tem de cobrir os atrasos do nome e da descrição no `MenuLateral.module.css`.
 - Os gráficos do Recharts são pintados por CSS com os tokens e trocam de tema junto com a página.
 - Contraste mínimo: 4,5:1 para texto e 3:1 para bordas de controle, nos dois temas.
+
+### Movimento
+
+Toda entrada tem uma saída. As durações e curvas saem de `tokens.css`, e `prefers-reduced-motion`
+desliga tudo, inclusive as esperas em JavaScript (`utilitarios/movimento.ts`).
+
+| Onde | O que acontece | Quem faz |
+|---|---|---|
+| Troca de página | A página atual sai em 140 ms e só então a nova é montada; o menu responde na hora | `ProvedorTrocaDePagina` entrega ao `Routes` a localização exibida, atrasada em relação à real (`caminhoAtual`) |
+| Entrada da página | Título, descrição e ações sobem em cascata; depois, um painel por vez | `CabecalhoPagina`, classes globais `entrada-painel` e `cascata-paineis` |
+| Listas | Itens entram em cascata; o que sai desliza e fecha o espaço | `item-em-cascata`, `usePresencaLista` + `ItemAnimado` (e `ItensTarefa`) |
+| Abas, menu e índice | A marca do item ativo desliza até o novo item | `useIndicadorDeslizante` (mede o elemento com `data-ativo="true"`) |
+| Modal | Cresce na direção do clique que o abriu e volta para lá | `origemInteracao`, `--origem-x` e `--origem-y` |
+| Painel de campo | Abre de cima para baixo e recolhe ao fechar | `Flutuante` |
+| Campos condicionais | Abrem e fecham empurrando o resto com suavidade | `Expansivel` (blocos) e `Presenca` (botões e campos soltos) |
+| Mês e semana | Os dias e o título entram do lado para onde se navegou | `useSentido` e `--sentido` |
+| Notificações | As mesmas do PrismaWeb, com o botão de ação ("Desfazer") a mais | `Notificacao`, `ProvedorNotificacoes` |
+
+Cuidados:
+
+- Enquanto a página sai, ela continua montada por 140 ms. Por isso `useParametrosPagina` ignora
+  mudanças de filtro nesse intervalo: uma busca com atraso levaria a pessoa de volta.
+- O `--vao` do `Expansivel` é o `gap` do contêiner **flex** em volta. Em grid, a margem negativa não
+  compensa o vão, e o conteúdo dá um salto no fim.
+- O painel de um campo respeita o elemento com `data-limite-flutuante` mais próximo (a área de conteúdo
+  do `Modal`). Sem ele, o limite é a janela.
 
 ## 12. Responsividade
 

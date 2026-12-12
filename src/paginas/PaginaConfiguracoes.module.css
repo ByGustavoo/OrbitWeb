@@ -11,6 +11,24 @@
 .indice {
   position: sticky;
   top: calc(var(--altura-cabecalho) + var(--espaco-6));
+  isolation: isolate;
+}
+
+.indicador {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  height: var(--indicador-altura, 0);
+  border-radius: var(--raio-md);
+  background-color: var(--destaque-suave);
+  transform: translateY(var(--indicador-y, 0));
+  animation: entrarIndice var(--duracao-lenta) var(--curva-saida) var(--atraso-entrada) backwards;
+}
+
+.indice[data-indicador='pronto'] .indicador {
+  transition: transform 420ms var(--curva-saida);
 }
 
 .listaIndice > li {
@@ -63,7 +81,6 @@
 }
 
 .itemAtivo {
-  background-color: var(--destaque-suave);
   color: var(--destaque);
 }
 
@@ -98,7 +115,7 @@
 @keyframes entrarIndice {
   from {
     opacity: 0;
-    transform: translateX(-8px);
+    translate: -8px 0;
   }
 }
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTrocaDePagina } from '@/provedores/ProvedorTrocaDePagina';
 
 type ParametrosGuardados = Record<string, string>;
 
@@ -21,6 +22,9 @@ export function estadoComParametros(parametros: ParametrosGuardados): EstadoComP
 export function useParametrosPagina() {
   const localizacao = useLocation();
   const navegar = useNavigate();
+  const { saindo } = useTrocaDePagina();
+  const saindoRef = useRef(saindo);
+  saindoRef.current = saindo;
   const guardados = lerParametros(localizacao.state);
   const chave = JSON.stringify(guardados);
   const parametros = useMemo(() => new URLSearchParams(guardados), [chave]);
@@ -38,6 +42,7 @@ export function useParametrosPagina() {
 
   const definirParametros = useCallback(
     (proximos: ProximosParametros, opcoes: { replace?: boolean } = {}) => {
+      if (saindoRef.current) return;
       const resolvidos = typeof proximos === 'function' ? proximos(new URLSearchParams(parametrosRef.current)) : proximos;
       parametrosRef.current = resolvidos;
       navegar(

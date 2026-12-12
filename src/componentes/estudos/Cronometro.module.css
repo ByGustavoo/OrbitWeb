@@ -279,6 +279,23 @@
   }
 }
 
+.preparacao,
+.barraSessao,
+.rodape,
+.progressoFase,
+.tarefa,
+.atividadeAtual {
+  animation: trocarControles var(--duracao-lenta) var(--curva-saida) backwards;
+}
+
+.legenda {
+  animation: trocarControles var(--duracao-base) var(--curva-saida) backwards;
+}
+
+[data-estado='rodando'] .tempo {
+  animation: pulsarTempo 520ms var(--curva-mola);
+}
+
 @media (max-width: 767px) {
   .cronometro {
     padding: var(--espaco-5) var(--espaco-4);
@@ -299,10 +316,16 @@
   }
 }
 
+@keyframes pulsarTempo {
+  from {
+    transform: scale(0.95);
+  }
+}
+
 @keyframes trocarControles {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
 }
 

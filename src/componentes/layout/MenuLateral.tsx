@@ -5,6 +5,8 @@ import { MarcaOrbit } from '@/componentes/comum/MarcaOrbit';
 import { DESCRICAO_APLICACAO, NOME_APLICACAO } from '@/configuracoes/aplicacao';
 import { navegacaoPrincipal, navegacaoRodape } from '@/configuracoes/navegacao';
 import type { ItemNavegacao } from '@/configuracoes/navegacao';
+import { useIndicadorDeslizante } from '@/ganchos/useIndicadorDeslizante';
+import { useTrocaDePagina } from '@/provedores/ProvedorTrocaDePagina';
 import { caminhos } from '@/rotas/caminhos';
 import { manterTabDentro } from '@/utilitarios/foco';
 import { juntarClasses } from '@/utilitarios/juntarClasses';
@@ -21,8 +23,11 @@ interface MenuLateralProps {
 export function MenuLateral({ recolhido, emGaveta, abertoEmGaveta, aoAlternarRecolhido, aoFecharGaveta }: MenuLateralProps) {
   const menuRef = useRef<HTMLElement>(null);
   const botaoFecharRef = useRef<HTMLButtonElement>(null);
+  const navegacaoRef = useRef<HTMLElement>(null);
+  const { caminhoAtual } = useTrocaDePagina();
   const recolhidoVisivel = recolhido && !emGaveta;
   const oculto = emGaveta && !abertoEmGaveta;
+  useIndicadorDeslizante(navegacaoRef, `${caminhoAtual}|${recolhidoVisivel}`);
 
   useEffect(() => {
     if (!abertoEmGaveta) return;
@@ -88,7 +93,8 @@ export function MenuLateral({ recolhido, emGaveta, abertoEmGaveta, aoAlternarRec
           </button>
         </div>
 
-        <nav className={estilos.navegacao} aria-label="Seções">
+        <nav ref={navegacaoRef} className={estilos.navegacao} aria-label="Seções">
+          <span className={estilos.indicador} aria-hidden="true" />
           {navegacaoPrincipal.map((secao, indice) => (
             <div className={estilos.secao} key={secao.titulo ?? `secao-${indice}`}>
               {secao.titulo ? (
@@ -103,7 +109,7 @@ export function MenuLateral({ recolhido, emGaveta, abertoEmGaveta, aoAlternarRec
               <ul className={estilos.itens}>
                 {secao.itens.map((item) => (
                   <li key={item.destino}>
-                    <ItemMenu item={item} recolhido={recolhidoVisivel} />
+                    <ItemMenu item={item} ativo={caminhoAtual === item.destino} recolhido={recolhidoVisivel} />
                   </li>
                 ))}
               </ul>
@@ -112,7 +118,7 @@ export function MenuLateral({ recolhido, emGaveta, abertoEmGaveta, aoAlternarRec
         </nav>
 
         <div className={estilos.rodape}>
-          <ItemMenu item={navegacaoRodape} recolhido={recolhidoVisivel} />
+          <ItemMenu item={navegacaoRodape} ativo={caminhoAtual === navegacaoRodape.destino} recolhido={recolhidoVisivel} />
           {!emGaveta ? (
             <button
               type="button"
@@ -136,7 +142,7 @@ export function MenuLateral({ recolhido, emGaveta, abertoEmGaveta, aoAlternarRec
   );
 }
 
-function ItemMenu({ item, recolhido }: { item: ItemNavegacao; recolhido: boolean }) {
+function ItemMenu({ item, ativo, recolhido }: { item: ItemNavegacao; ativo: boolean; recolhido: boolean }) {
   const Icone = item.icone;
 
   return (
@@ -145,7 +151,8 @@ function ItemMenu({ item, recolhido }: { item: ItemNavegacao; recolhido: boolean
       end
       title={recolhido ? item.rotulo : undefined}
       aria-label={recolhido ? item.rotulo : undefined}
-      className={({ isActive }) => juntarClasses(estilos.item, isActive && estilos.itemAtivo)}
+      data-ativo={ativo}
+      className={juntarClasses(estilos.item, ativo && estilos.itemAtivo)}
     >
       <Icone className={estilos.iconeItem} size={18} strokeWidth={2} aria-hidden="true" />
       <span className={estilos.rotuloItem}>{item.rotulo}</span>

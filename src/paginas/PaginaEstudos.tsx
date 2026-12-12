@@ -206,7 +206,7 @@ export default function PaginaEstudos() {
       <CabecalhoPagina titulo="Estudos" descricao="Cronometre o seu estudo e acompanhe quanto tempo você dedica a cada atividade." />
 
       <div className={estilos.painel}>
-        <div className={estilos.grade}>
+        <div className={`${estilos.grade} cascata-paineis`}>
           <div className={estilos.cronometro}>
             <Cronometro
               atividades={atividades}

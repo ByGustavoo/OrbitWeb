@@ -33,7 +33,7 @@ update it in the same change.
 | `src/regras/` | Pure business rules with tests: deadline, recurrence, validations, timer, reminder, streak, heat map, history period, weekly review |
 | `src/servicos/` | One service per resource, a thin layer over `clienteHttp` |
 | `src/modelos/` | DTO types, enums, Portuguese labels (`rotulos.ts`), color tokens |
-| `src/provedores/` | Theme, notifications, change versions, task actions (with "Desfazer"), timer, reminders |
+| `src/provedores/` | Theme, notifications, change versions, task actions (with "Desfazer"), timer, reminders, page swap |
 | `src/componentes/` | `ui/` (design system), `layout/`, `boasVindas/`, `comum/` (`MarcaOrbit`) and one folder per domain |
 | `src/configuracoes/` | `ambiente` (only reader of env and `window.__ORBIT_CONFIG__`), `aplicacao` (name, slogan, description, storage keys), `navegacao` |
 | `src/estilos/` | `tokens.css` (scale), `temas.css` (colors per theme), `global.css` |
@@ -68,6 +68,9 @@ No linter or formatter is configured. Before calling a task done, run `npm run t
 * The seeds are generated relative to today, and the simulator has console controls in development (`orbitSimulacao.restaurar()`, `esvaziar()`, `falhar('/tarefas')`, `latencia(8000)`).
 * Page filters, month, day and week live in the browser history state (`useParametrosPagina`), not in the query string.
 * The welcome screen shows once per browser session (`orbit:boas-vindas-vista` in `sessionStorage`); a new tab shows it again. Theme is stored as JSON in `localStorage` (`orbit:tema`, e.g. `"escuro"`), and an inline script in `index.html` applies it before React mounts. The welcome screen's motion mirrors PrismaWeb (`--inicio-marca` shifts the whole logo entrance), except that the background stays the orbits and, below 1100px, the logo flies to the header mark instead of the page only fading.
+* Page changes are delayed by 140 ms so the old page can leave: `ProvedorTrocaDePagina` feeds `Routes` the displayed location, so `useLocation` inside the layout lags behind. Anything that must react at once (menu, drawer, mini timer) reads `caminhoAtual` from `useTrocaDePagina`. `useParametrosPagina` ignores writes while the page is leaving.
+* Motion building blocks (`Presenca`, `Expansivel`, `ItemAnimado`, `usePresencaLista`, `useIndicadorDeslizante`, `cascata-paineis`) are listed in `arquitetura.md` › Movimento. `Notificacao` mirrors PrismaWeb's toast, plus the action button; change both together.
+* `Flutuante` never leaves the nearest `[data-limite-flutuante]` (the modal content area): it scrolls the content, or lets a short modal grow, to make room below the field.
 * `/componentes` (design system catalogue) exists only in development (`ambiente.desenvolvimento`).
 * The `*` route (`PaginaNaoEncontrada`) is the only one outside `LayoutAplicacao`, with its own `Suspense`. It keeps `main#conteudo` with an `h1` and `marca-em-transicao` on its brand mark, because the welcome transition waits for that `h1` and flies the logo to that mark. Its scene is hand-written SVG: the inner orbit is complete, the outer one is solid up to `ANGULO_QUEBRA` and dashed after it, and the hollow point is the screen that was asked for. Satellites move with CSS `offset-path`, not SMIL, so position and fade share one animation; `--fracao-quebra` (computed from the ellipse arc lengths) tells the keyframes where the solid stretch ends. Under reduced motion the lost satellite and the pulse are hidden instead of frozen.
 * The presentation video shows the simulated data as it was on 2 Oct 2026 (Friday). The heat map levels in `video/src/cenas/Progresso.tsx` were read from that day's render, so they will not match the app on another date.

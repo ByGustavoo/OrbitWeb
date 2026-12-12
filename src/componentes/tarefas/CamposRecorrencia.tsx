@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { AlertCircle, Repeat } from 'lucide-react';
-import { CampoSelecao, GrupoRadio, SeletorData } from '@/componentes/ui';
+import { CampoSelecao, Expansivel, GrupoRadio, Presenca, SeletorData } from '@/componentes/ui';
 import type { DiaSemana, Frequencia } from '@/modelos/enumeracoes';
 import { DIAS_SEMANA, FREQUENCIAS } from '@/modelos/enumeracoes';
 import { rotuloDiaSemana, rotuloFrequencia } from '@/modelos/rotulos';
@@ -61,7 +61,7 @@ export function CamposRecorrencia({ valores, dataInicial, erros, idsCampos, aoMu
         erro={erros.frequencia}
       />
 
-      {valores.frequencia === 'DIAS_DA_SEMANA' ? (
+      <Expansivel aberto={valores.frequencia === 'DIAS_DA_SEMANA'} vao="var(--espaco-4)">
         <div
           className={estilos.dias}
           role="group"
@@ -97,7 +97,7 @@ export function CamposRecorrencia({ valores, dataInicial, erros, idsCampos, aoMu
             </p>
           ) : null}
         </div>
-      ) : null}
+      </Expansivel>
 
       <div className={estilos.termino}>
         <GrupoRadio
@@ -110,7 +110,7 @@ export function CamposRecorrencia({ valores, dataInicial, erros, idsCampos, aoMu
           valor={valores.termino}
           aoMudar={(termino) => aoMudar({ termino })}
         />
-        {valores.termino === 'DATA' ? (
+        <Presenca visivel={valores.termino === 'DATA'} className={estilos.dataFim}>
           <SeletorData
             id={idsCampos.dataFim}
             rotulo="Última repetição"
@@ -118,9 +118,9 @@ export function CamposRecorrencia({ valores, dataInicial, erros, idsCampos, aoMu
             aoMudar={(dataFim) => aoMudar({ dataFim })}
             permitirLimpar={false}
             erro={erros.dataFim}
-            className={estilos.dataFim}
+            className={estilos.campoDataFim}
           />
-        ) : null}
+        </Presenca>
       </div>
 
       {resumo ? (

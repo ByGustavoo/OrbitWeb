@@ -14,7 +14,6 @@
   gap: var(--espaco-3) var(--espaco-6);
   padding-block: var(--espaco-4);
   border-top: 1px solid var(--borda);
-  animation: entrar var(--duracao-lenta) var(--curva-saida) both;
 }
 
 .item:first-child {
@@ -153,6 +152,10 @@
   transform: rotate(90deg);
 }
 
+.arquivadas[open] .listaArquivadas {
+  animation: var(--animacao-revelar) var(--duracao-lenta) var(--curva-saida);
+}
+
 .listaArquivadas {
   display: flex;
   flex-direction: column;
@@ -218,18 +221,7 @@
   }
 }
 
-@keyframes entrar {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .item {
-    animation: none;
-  }
-
   .seta {
     transition: none;
   }

@@ -18,6 +18,27 @@
   font-size: var(--tamanho-2xl);
 }
 
+.titulo,
+.descricao,
+.acoes {
+  animation: entrar var(--duracao-expressiva) var(--curva-saida) backwards;
+}
+
+.descricao {
+  animation-delay: 50ms;
+}
+
+.acoes {
+  animation-delay: 90ms;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
 .descricao {
   color: var(--texto-secundario);
   font-size: var(--tamanho-base);
